@@ -64,7 +64,10 @@
 .recruiter-city .hero-lead { color: #fff; }
 .recruiter-city .hero-body > p + p { color: #e3dcf3; }
 .recruiter-city .hero-tech li:not(:last-child)::after { color: var(--sc-magenta); }
-.recruiter-city .hero-socials a:hover { color: var(--sc-cyan); }
+.recruiter-city .hero-socials { position: relative; z-index: 2; gap: 12px; }
+.recruiter-city .hero-socials a { min-height: 40px; padding: 0 16px; border: 1px solid rgba(255, 255, 255, .28); border-radius: 999px; background: rgba(11, 7, 32, .72); color: #fff4f9; font-weight: 600; backdrop-filter: blur(6px); }
+.recruiter-city .hero-socials a:hover,
+.recruiter-city .hero-socials a:focus-visible { color: var(--sc-cyan); border-color: var(--sc-cyan); }
 .recruiter-city .hero-photo { top: 56px; bottom: 96px; right: max(48px, calc((100% - 1240px) / 2)); width: min(42%, 540px); border-radius: 6px; background: #0b0720; box-shadow: 0 0 0 1px rgba(255, 255, 255, .16), 0 30px 120px rgba(255, 46, 147, .38), 0 0 80px rgba(34, 230, 255, .18); }
 .recruiter-city .hero-photo img { object-position: 45% 10%; filter: none; }
 .recruiter-city .hero-photo.is-art img { object-position: 60% 0%; }
