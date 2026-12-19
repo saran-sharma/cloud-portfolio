@@ -85,7 +85,7 @@ describe("tour and exploration features", () => {
     const tour = screen.getByRole("region", { name: "The 3-minute tour" });
     expect(within(tour).getByRole("link", { name: "Download resume" })).toHaveAttribute("href", "/resume.pdf");
     expect(screen.getByRole("button", { name: "Continue in Recruiter Mode" })).toBeVisible();
-    fireEvent.click(within(stops).getByRole("button", { name: /Read case study: IDEAs/ }));
+    fireEvent.click(within(stops).getByRole("button", { name: /Read case study: Dataset Onboarding/ }));
     const dialog = screen.getByRole("dialog");
     expect(within(dialog).getByRole("heading", { name: /Dataset Onboarding/ })).toBeVisible();
     fireEvent.keyDown(dialog, { key: "Escape" });

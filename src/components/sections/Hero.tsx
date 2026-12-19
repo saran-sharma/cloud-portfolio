@@ -69,7 +69,7 @@ export const Hero = () => {
         </figure>
 
         <div className="hero-body">
-          <p className="hero-lead">I'm a Data Platform Engineer at Capgemini, working across Microsoft Azure, enterprise data platforms, cloud infrastructure, Databricks, Microsoft Fabric and AI-enabled engineering.</p>
+          <p className="hero-lead">I'm an Associate Consultant (Data Engineering) at Capgemini, working as a data platform engineer across Microsoft Azure, enterprise data platforms, cloud infrastructure, Databricks, Microsoft Fabric and AI-enabled engineering.</p>
           <p>I enjoy solving real engineering problems, from reliable data pipelines and platform operations to infrastructure automation, governance and intelligent workflows.</p>
           <ul className="hero-tech" aria-label="Technology specialties">
             {specialties.map((item) => <li key={item}>{item}</li>)}

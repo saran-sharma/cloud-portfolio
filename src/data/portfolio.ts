@@ -22,7 +22,7 @@ export type Project = {
 export const projects: Project[] = [
   {
     id: "fmcp-dashboard",
-    title: "FMCP Metrics Platform & Dashboard",
+    title: "Enterprise Metrics Platform & Dashboard",
     category: "Data platform / Analytics",
     workType: "Data engineering and reporting",
     tier: "featured",
@@ -49,13 +49,13 @@ export const projects: Project[] = [
   },
   {
     id: "ideas",
-    title: "IDEAs: Dataset Onboarding & Backfills",
+    title: "Dataset Onboarding & Backfills",
     category: "Data platform / Engineering",
     workType: "Data engineering",
     tier: "featured",
     summary: "A config-driven framework that onboards datasets from an internal big-data store into ADLS Gen2 Delta tables, and the large backfills and restatements run through it.",
     myPart: "Dataset onboarding, large backfills, schema drift handling and production repairs.",
-    highlight: "A dataset of about 57 billion rows promoted to production.",
+    highlight: "Backfills of tens of billions of rows promoted to production.",
     what: "A dataset onboarding and backfill workstream. A config-driven framework with parameter groups and CHECK and DEPLOY modes ingests datasets from an internal big-data store into ADLS Gen2 Delta tables, using PySpark transformations and reusable executors.",
     why: "Onboarding many datasets by hand does not scale. A configuration-driven approach makes each onboarding repeatable and lets it be checked before it is deployed.",
     role: "I onboarded datasets through the framework and ran the large historical backfills and restatements, promoting each from pre-production to production. I diagnosed schema drift, handled schema evolution and deduplication, and carried out production repairs with root cause analysis.",
@@ -68,9 +68,9 @@ export const projects: Project[] = [
       "Scale: moving billions of rows between environments while keeping the data checkable against the source.",
     ],
     outcomes: [
-      "A dataset of about 57 billion rows across 570 snapshots was backfilled, with a SnapshotDate column added, and promoted from pre-production to production.",
-      "An 18-month sales backfill and a 69-date reload of about 6.7 billion rows in the EU production environment were completed.",
-      "About 51.8 billion rows across five usage datasets were restated, validated and reconciled against source counts.",
+      "A multi-snapshot dataset of tens of billions of rows was backfilled, with a snapshot-date column added, and promoted from pre-production to production.",
+      "A multi-month historical backfill and a multi-date reload of billions of rows in a regional production environment were completed.",
+      "Several usage datasets totalling tens of billions of rows were restated, validated and reconciled against source counts.",
     ],
   },
   {
@@ -223,7 +223,7 @@ export const portfolio = {
   },
   about: {
     paragraphs: [
-      "I'm a Data Platform Engineer at Capgemini in Chennai. I started on the Azure platform side and moved into data engineering more recently. Today I build and operate PySpark and Delta Lake pipelines on Azure Synapse, Data Factory and ADLS Gen2, and I take care of the parts that make data trustworthy: backfills, quality gates, reconciliation and a governed metrics layer.",
+      "I'm an Associate Consultant (Data Engineering) at Capgemini in Chennai, working as a data platform engineer. I started on the Azure platform side and moved into data engineering more recently. Today I build and operate PySpark and Delta Lake pipelines on Azure Synapse, Data Factory and ADLS Gen2, and I take care of the parts that make data trustworthy: backfills, quality gates, reconciliation and a governed metrics layer.",
       "The platform side hasn't gone away. I run production Azure operations, resolve incidents through log analysis and root cause analysis, and automate repeated work with Terraform, Azure DevOps, GitHub Actions, PowerShell and Python.",
       "I'm also exploring how AI can help with operational work, such as pairing GPT-based agents with KQL analysis for incident investigation, with an engineer validating what the agent suggests.",
     ],
@@ -242,7 +242,7 @@ export const portfolio = {
   experience: [
     {
       company: "Capgemini",
-      role: "Data Platform Engineer",
+      role: "Associate Consultant (Data Engineering)",
       location: "Chennai, India",
       since: "At Capgemini since April 2023",
       intro: "Building, automating and operating Azure cloud infrastructure and enterprise data platforms.",
@@ -316,10 +316,10 @@ export const portfolio = {
   ],
   projects,
   certifications: [
-    { name: "Microsoft Certified: Azure Administrator Associate (AZ-104)", issuer: "Microsoft" },
-    { name: "Microsoft Certified: Azure Developer Associate (AZ-204)", issuer: "Microsoft" },
+    { name: "Microsoft Certified: Azure Administrator Associate (AZ-104)", issuer: "Microsoft", url: "https://learn.microsoft.com/en-us/users/ssaran-5547/credentials/9b17fc6024d12571" },
+    { name: "Microsoft Certified: Azure Developer Associate (AZ-204)", issuer: "Microsoft", url: "https://learn.microsoft.com/en-us/users/ssaran-5547/credentials/d90e7ace6db2264d" },
     { name: "Microsoft Certified: Fabric Data Engineer Associate (DP-700)", issuer: "Microsoft" },
-    { name: "Databricks Certified Data Engineer Associate", issuer: "Databricks" },
+    { name: "Databricks Certified Data Engineer Associate", issuer: "Databricks", url: "https://credentials.databricks.com/39cbfd63-2220-41ba-8894-8ce668f0243c" },
     { name: "Claude Certified Associate - Foundations", issuer: "Anthropic", date: "August 2026" },
   ],
 };

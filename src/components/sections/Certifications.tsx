@@ -1,4 +1,4 @@
-import { GraduationCap } from "lucide-react";
+import { ArrowUpRight, GraduationCap } from "lucide-react";
 import { portfolio } from "@/data/portfolio";
 import { Reveal } from "@/components/Reveal";
 import { SectionHeader } from "@/components/SectionHeader";
@@ -13,7 +13,17 @@ export const Certifications = () => (
           {portfolio.certifications.map((cert) => (
             <li key={cert.name}>
               <span>{cert.name}</span>
-              <span className="cert-meta">{cert.issuer}{cert.date ? `, ${cert.date}` : ""}</span>
+              <span className="cert-meta">
+                {cert.issuer}{cert.date ? `, ${cert.date}` : ""}
+                {"url" in cert && cert.url && (
+                  <>
+                    {" "}<span aria-hidden="true">&middot;</span>{" "}
+                    <a className="cert-verify" href={cert.url} target="_blank" rel="noreferrer" aria-label={`Verify ${cert.name}`}>
+                      Verify <ArrowUpRight size={13} aria-hidden="true" />
+                    </a>
+                  </>
+                )}
+              </span>
             </li>
           ))}
         </ul>

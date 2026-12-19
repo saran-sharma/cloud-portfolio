@@ -266,7 +266,7 @@ describe("Local portfolio guide", () => {
   it("uses updated data and preserves uncertainty", () => {
     expect(getPortfolioResponse("certifications")).toContain("AZ-104");
     expect(getPortfolioResponse("certifications")).toContain("Claude Certified Associate - Foundations, Anthropic (August 2026)");
-    expect(getPortfolioResponse("experience")).toContain("Data Platform Engineer at Capgemini");
+    expect(getPortfolioResponse("experience")).toContain("Associate Consultant (Data Engineering) at Capgemini");
     expect(getPortfolioResponse("projects")).toContain("Reporting automation");
     expect(getPortfolioResponse("weather tomorrow")).toContain("don't have verified information");
   });
