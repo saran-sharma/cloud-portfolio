@@ -14,7 +14,6 @@ export type BadgeId =
   | "platform-investigator"
   | "journey-complete";
 
-export type Mode = "game" | "recruiter";
 
 export type Scene =
   | { name: "intro" }

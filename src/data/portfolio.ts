@@ -1,11 +1,15 @@
 export type VisualId = "cost" | "incident" | "storage" | "pim" | "data" | "mcp" | "medallion" | "onboarding";
 
 export type Project = {
+  /** Internal key. Saved game progress refers to it, so it must not change. Never show it publicly. */
   id: string;
+  /** Public URL segment: /work/<slug>. Keep it free of internal project names. */
+  slug: string;
   title: string;
   category: string;
   workType: string;
-  tier: "featured" | "additional";
+  /** "lead" projects get a full block on the home page; the rest are listed compactly. */
+  tier: "lead" | "other";
   summary: string;
   myPart: string;
   highlight?: string;
@@ -22,10 +26,11 @@ export type Project = {
 export const projects: Project[] = [
   {
     id: "fmcp-dashboard",
+    slug: "metrics-platform",
     title: "Enterprise Metrics Platform & Dashboard",
     category: "Data platform / Analytics",
     workType: "Data engineering and reporting",
-    tier: "featured",
+    tier: "lead",
     summary: "PySpark and Delta Lake pipelines on Azure Synapse that feed a governed, seven-domain metrics layer behind a Power BI dashboard, reconciled to the accepted numbers.",
     myPart: "Medallion pipelines, incremental ingestion, data quality gates, reconciliation and the metrics layer.",
     highlight: "3,499 date and metric pairs reconciled to the accepted dashboard.",
@@ -49,10 +54,11 @@ export const projects: Project[] = [
   },
   {
     id: "ideas",
+    slug: "dataset-onboarding",
     title: "Dataset Onboarding & Backfills",
     category: "Data platform / Engineering",
     workType: "Data engineering",
-    tier: "featured",
+    tier: "lead",
     summary: "A config-driven framework that onboards datasets from an internal big-data store into ADLS Gen2 Delta tables, and the large backfills and restatements run through it.",
     myPart: "Dataset onboarding, large backfills, schema drift handling and production repairs.",
     highlight: "Backfills of tens of billions of rows promoted to production.",
@@ -75,10 +81,11 @@ export const projects: Project[] = [
   },
   {
     id: "operational-health",
+    slug: "operational-health-cost",
     title: "Operational Health & Cost Intelligence",
     category: "Platform analytics / FinOps",
     workType: "Reporting automation",
-    tier: "featured",
+    tier: "other",
     summary: "Automated cost and operational health reporting for a data platform, built on SQL and Synapse reporting with subscription- and resource-level cost mapping.",
     myPart: "Reporting automation, SQL analysis, occupancy configuration and cost mapping.",
     highlight: "Monthly cost and weekly health reports run on automation.",
@@ -97,10 +104,11 @@ export const projects: Project[] = [
   },
   {
     id: "incident-intelligence",
+    slug: "incident-intelligence",
     title: "AI Incident Intelligence",
     category: "AI engineering / Intelligent operations",
     workType: "AI initiative / design",
-    tier: "featured",
+    tier: "other",
     summary: "A design that pairs KQL analysis with GPT-based agents to speed up incident investigation and root cause correlation, with an engineer validating every conclusion.",
     myPart: "The investigation workflow design: KQL analysis and GPT-based agents.",
     what: "An AI-assisted incident workflow that combines operational telemetry, KQL-based pattern analysis and GPT-based agents. Its aim is faster pattern analysis, root cause correlation and executive summaries.",
@@ -117,10 +125,11 @@ export const projects: Project[] = [
   },
   {
     id: "storage-modernization",
+    slug: "storage-modernization",
     title: "Azure Storage Modernization",
     category: "Azure architecture / Governance",
     workType: "Assessment and planning",
-    tier: "featured",
+    tier: "other",
     summary: "Discovery and dependency analysis across Azure subscriptions to plan the move from Gen1 storage to StorageV2 and ADLS Gen2, with lifecycle and tiering recommendations.",
     myPart: "I led the assessment: discovery, dependency analysis, migration planning, tiering and diagnostics review.",
     what: "An assessment of Azure storage accounts across subscriptions: discovering and auditing accounts, analysing their usage, and planning modernization from Gen1 to StorageV2 and ADLS Gen2.",
@@ -137,10 +146,11 @@ export const projects: Project[] = [
   },
   {
     id: "access-review",
+    slug: "pim-access-review",
     title: "PIM & Access Review Automation",
     category: "Cloud security / Automation",
     workType: "Automation and runbooks",
-    tier: "featured",
+    tier: "lead",
     summary: "PowerShell runbooks on Azure Automation, authenticated with Managed Identity, that discover PIM eligible assignments and automate access review reporting and ISO 27001 audit evidence.",
     myPart: "PowerShell automation, Managed Identity authentication, CSV reporting and SOPs.",
     highlight: "Access reviews and ISO 27001 audit evidence automated.",
@@ -159,10 +169,11 @@ export const projects: Project[] = [
   },
   {
     id: "data-platform",
+    slug: "azure-data-platform",
     title: "Azure Data Engineering Platform",
     category: "Data engineering / Cloud data platforms",
     workType: "Hands-on platform experience",
-    tier: "additional",
+    tier: "other",
     summary: "How ingestion, lake storage, Spark processing, governance and consumption fit together on Azure and Microsoft Fabric, drawn from my own workloads.",
     myPart: "Building and operating pipelines and Spark processing, and supporting the Synapse-to-Fabric migration.",
     what: "How Azure Data Factory, ADLS Gen2, Synapse, Databricks, PySpark, Delta Lake, Microsoft Fabric, OneLake and Purview fit into an enterprise data platform, drawn from practical experience across different workloads.",
@@ -179,10 +190,11 @@ export const projects: Project[] = [
   },
   {
     id: "copilot-mcp",
+    slug: "copilot-mcp-integration",
     title: "Copilot Studio + MCP Integration",
     category: "AI integrations / Enterprise automation",
     workType: "Integration exploration",
-    tier: "additional",
+    tier: "other",
     summary: "Connecting Copilot Studio to enterprise APIs through an MCP server on Azure Functions, secured with Microsoft Entra ID.",
     myPart: "The Azure Functions tool host, app registration, authentication and API connections.",
     what: "An integration exploration using Microsoft Copilot Studio and the Model Context Protocol, with tools hosted on Azure Functions and secured through a Microsoft Entra app registration.",
@@ -198,10 +210,11 @@ export const projects: Project[] = [
   },
   {
     id: "gymflow-ai",
+    slug: "gymflow-ai",
     title: "GymFlow AI",
     category: "Independent project",
     workType: "Personal project, outside my employment",
-    tier: "additional",
+    tier: "other",
     summary: "A gym-operations SaaS, with a mobile app and an API, that I built on my own time. It is now in pilot validation.",
     myPart: "The mobile app, the API and the delivery pipeline.",
     what: "A gym-operations SaaS made up of a mobile app and an API. It is an independent project, not part of my employment, and it is currently in pilot validation.",
@@ -210,17 +223,31 @@ export const projects: Project[] = [
   },
 ];
 
+type Proof = { value: string; label: string; to: string };
+
+const profilePhoto: string | undefined = undefined;
+
 export const portfolio = {
   profile: {
     name: "Saran S.",
+    initials: "SS",
+    role: "Data Platform Engineer",
+    /** Set to a public path such as "/saran.jpg" to show a photo in the hero. Initials are used until then. */
+    photo: profilePhoto,
+    valueStatement: "I build data platforms and automate what slows them down.",
     title: "Data Platform Engineer | AI & Cloud",
     location: "Chennai, India",
     email: "saransivakumar.work@gmail.com",
-    phone: "+91 80560 15473",
     linkedin: "https://www.linkedin.com/in/saransharmamech/",
     github: "https://github.com/saran-sharma",
     resumeUrl: "/resume.pdf",
   },
+  /** Hero proof row. Every value is repeated, with its context, in the case study it links to. */
+  proof: [
+    { value: "3,499", label: "date and metric pairs reconciled to the accepted dashboard", to: "/work/metrics-platform" },
+    { value: "81,131", label: "missing pipeline-run observations recovered by backfill", to: "/work/metrics-platform" },
+    { value: "5", label: "certifications from Microsoft, Databricks and Anthropic", to: "/#certifications" },
+  ] as Proof[],
   about: {
     paragraphs: [
       "I'm an Associate Consultant (Data Engineering) at Capgemini in Chennai, working as a data platform engineer. I started on the Azure platform side and moved into data engineering more recently. Today I build and operate PySpark and Delta Lake pipelines on Azure Synapse, Data Factory and ADLS Gen2, and I take care of the parts that make data trustworthy: backfills, quality gates, reconciliation and a governed metrics layer.",
@@ -261,7 +288,7 @@ export const portfolio = {
     },
   ],
   education: [
-    { school: "BITS Pilani WILP", degree: "M.Tech in Cloud Computing", period: "2025 - 2027" },
+    { school: "BITS Pilani WILP", degree: "M.Tech in Cloud Computing", period: "2025 - 2027", status: "in progress" },
     { school: "SRM Valliammai Engineering College", degree: "B.E. in Mechanical Engineering", period: "2018 - 2022" },
   ],
   skills: [

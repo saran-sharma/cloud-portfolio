@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
+import { useNavigate } from "react-router-dom";
 import { portfolio } from "@/data/portfolio";
 import { trackMissionComplete, trackRecruiterModeOpen } from "@/lib/analytics";
 import { DISTRICTS, MISSIONS, isMissionId } from "@/city/data/districts";
@@ -7,17 +8,15 @@ import {
   loadProgress,
   maxXp,
   progressReducer,
-  readModeFromUrl,
   saveProgress,
   totalXp,
   type Progress,
 } from "@/city/state/game-state";
-import type { BadgeId, DistrictId, MissionId, Mode, Scene } from "@/city/types";
+import type { BadgeId, DistrictId, MissionId, Scene } from "@/city/types";
 
 export type Toast = { key: string; badge: BadgeId };
 
 type CityContextValue = {
-  mode: Mode;
   scene: Scene;
   playerAt: DistrictId | null;
   progress: Progress;
@@ -31,14 +30,27 @@ type CityContextValue = {
   back: () => void;
   goHome: () => void;
   goToMap: () => void;
-  setMode: (mode: Mode, anchor?: string) => void;
-  takeScrollTarget: (mode: Mode) => { y: number; anchor: string | null };
+  /** Leaves the game for the professional page, optionally at one of its sections. */
+  openPortfolio: (anchor?: string) => void;
+  initialScroll: number;
   discoverDistrict: (id: DistrictId) => boolean;
   openProject: (id: string) => void;
   completeMission: (id: MissionId) => void;
   markIntroSeen: () => void;
   reset: () => void;
   dismissToast: (key: string) => void;
+};
+
+type Visit = { scene: Scene; history: Scene[]; scrollY: number };
+
+// The game unmounts when the visitor opens the portfolio. This keeps their place until they come back; a
+// reload clears it.
+let lastVisit: Visit | null = null;
+
+const takeLastVisit = () => {
+  const visit = lastVisit;
+  lastVisit = null;
+  return visit;
 };
 
 const CityContext = createContext<CityContextValue | null>(null);
@@ -49,21 +61,19 @@ const TOTAL_MISSIONS = Object.keys(MISSIONS).length;
 
 export function CityProvider({ children }: { children: ReactNode }) {
   const [progress, dispatch] = useReducer(progressReducer, undefined, () => loadProgress(projectIds()));
-  const [mode, setModeState] = useState<Mode>(readModeFromUrl);
+  const navigate = useNavigate();
+  const [resumed] = useState(takeLastVisit);
   const [scene, setScene] = useState<Scene>(() => {
-    if (typeof window === "undefined" || mode !== "game") return { name: "intro" };
     const params = new URLSearchParams(window.location.search);
     const mission = params.get("mission");
     if (isMissionId(mission)) return { name: "mission", id: mission };
-    return params.get("tour") === "1" ? { name: "tour" } : { name: "intro" };
+    if (params.get("tour") === "1") return { name: "tour" };
+    return resumed?.scene ?? { name: "intro" };
   });
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [playerAt, setPlayerAt] = useState<DistrictId | null>(null);
-  const history = useRef<Scene[]>([]);
-  const modeRef = useRef(mode);
+  const history = useRef<Scene[]>(resumed?.history ?? []);
   const sceneRef = useRef(scene);
-  const scroll = useRef<Record<Mode, number>>({ game: 0, recruiter: 0 });
-  const pendingAnchor = useRef<string | null>(null);
   const progressRef = useRef(progress);
   progressRef.current = progress;
   sceneRef.current = scene;
@@ -79,42 +89,27 @@ export function CityProvider({ children }: { children: ReactNode }) {
     }
   }, [progress.missions]);
 
-  const trackedEntry = useRef(false);
-  useEffect(() => {
-    if (trackedEntry.current) return;
-    trackedEntry.current = true;
-    if (modeRef.current === "recruiter") trackRecruiterModeOpen("direct_link");
-  }, []);
-
   useEffect(() => {
     if (scene.name === "district") setPlayerAt(scene.id);
     if (scene.name === "mission") setPlayerAt(MISSIONS[scene.id].districtId);
   }, [scene]);
 
   useEffect(() => {
-    modeRef.current = mode;
     const url = new URL(window.location.href);
-    if (mode === "recruiter") url.searchParams.set("mode", "recruiter");
-    else url.searchParams.delete("mode");
-    if (mode === "game" && scene.name === "mission") url.searchParams.set("mission", scene.id);
+    if (scene.name === "mission") url.searchParams.set("mission", scene.id);
     else url.searchParams.delete("mission");
-    if (mode === "game" && scene.name === "tour") url.searchParams.set("tour", "1");
+    if (scene.name === "tour") url.searchParams.set("tour", "1");
     else url.searchParams.delete("tour");
     const next = `${url.pathname}${url.search}${url.hash}`;
     if (next !== `${window.location.pathname}${window.location.search}${window.location.hash}`) {
       window.history.replaceState(window.history.state, "", next);
     }
-  }, [mode, scene]);
+  }, [scene]);
 
   useEffect(() => {
-    const original = document.title;
     document.body.classList.add("sc-active");
-    if (mode === "game") document.title = "SARAN UNIVERSE | Saran S., Data Platform Engineer";
-    return () => {
-      document.title = original;
-      document.body.classList.remove("sc-active");
-    };
-  }, [mode]);
+    return () => document.body.classList.remove("sc-active");
+  }, []);
 
   const badges = useMemo(() => earnedBadges(progress), [progress]);
 
@@ -147,18 +142,11 @@ export function CityProvider({ children }: { children: ReactNode }) {
     setScene({ name: "map" });
   }, []);
 
-  const setMode = useCallback((next: Mode, anchor?: string) => {
-    if (next === "recruiter" && modeRef.current !== "recruiter") trackRecruiterModeOpen("game", sceneRef.current.name);
-    scroll.current[modeRef.current] = window.scrollY;
-    pendingAnchor.current = anchor ?? null;
-    setModeState(next);
-  }, []);
-
-  const takeScrollTarget = useCallback((target: Mode) => {
-    const anchor = pendingAnchor.current;
-    pendingAnchor.current = null;
-    return { y: scroll.current[target], anchor };
-  }, []);
+  const openPortfolio = useCallback((anchor?: string) => {
+    trackRecruiterModeOpen("game", sceneRef.current.name);
+    lastVisit = { scene: sceneRef.current, history: history.current, scrollY: window.scrollY };
+    navigate(anchor ? `/#${anchor}` : "/");
+  }, [navigate]);
 
   const discoverDistrict = useCallback((id: DistrictId) => {
     const isNew = !progressRef.current.discovered.includes(id);
@@ -179,7 +167,6 @@ export function CityProvider({ children }: { children: ReactNode }) {
     const max = maxXp(TOTAL_DISTRICTS, portfolio.projects.length, TOTAL_MISSIONS);
     const xp = totalXp(progress);
     return {
-      mode,
       scene,
       playerAt,
       progress,
@@ -193,8 +180,8 @@ export function CityProvider({ children }: { children: ReactNode }) {
       back,
       goHome,
       goToMap,
-      setMode,
-      takeScrollTarget,
+      openPortfolio,
+      initialScroll: resumed?.scrollY ?? 0,
       discoverDistrict,
       openProject,
       completeMission,
@@ -202,7 +189,7 @@ export function CityProvider({ children }: { children: ReactNode }) {
       reset,
       dismissToast,
     };
-  }, [mode, scene, playerAt, progress, badges, toasts, go, back, goHome, goToMap, setMode, takeScrollTarget, discoverDistrict, openProject, completeMission, markIntroSeen, reset, dismissToast]);
+  }, [scene, playerAt, progress, badges, toasts, go, back, goHome, goToMap, openPortfolio, resumed, discoverDistrict, openProject, completeMission, markIntroSeen, reset, dismissToast]);
 
   return <CityContext.Provider value={value}>{children}</CityContext.Provider>;
 }

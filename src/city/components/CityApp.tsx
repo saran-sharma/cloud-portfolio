@@ -6,24 +6,21 @@ import { MissionExperience } from "@/city/components/MissionExperience";
 import { PlayerProfile } from "@/city/components/PlayerProfile";
 import { SaranOSIntro } from "@/city/components/SaranOSIntro";
 import { ToastStack } from "@/city/components/AchievementSystem";
-import { RecruiterMode } from "@/city/components/RecruiterMode";
 import { RecruiterTour } from "@/city/components/RecruiterTour";
 import { CityProvider, useCity } from "@/city/state/CityProvider";
 import "@/city/city.css";
 import "@/city/missions/harbor-dispatch.css";
-import "@/city/recruiter.css";
 
 const SaranAI = lazy(() => import("@/components/SaranAI").then((module) => ({ default: module.SaranAI })));
 
 const GameShell = () => {
-  const { scene, back, takeScrollTarget } = useCity();
+  const { scene, back, initialScroll } = useCity();
   const main = useRef<HTMLElement>(null);
   const first = useRef(true);
 
   useEffect(() => {
-    const { y } = takeScrollTarget("game");
-    window.scrollTo(0, y);
-  }, [takeScrollTarget]);
+    window.scrollTo(0, initialScroll);
+  }, [initialScroll]);
 
   useEffect(() => {
     if (first.current) {
@@ -64,15 +61,10 @@ const GameShell = () => {
   );
 };
 
-const Shell = () => {
-  const { mode } = useCity();
-  return mode === "recruiter" ? <RecruiterMode /> : <GameShell />;
-};
-
-/** Saran Universe: the game layer. Recruiter Mode renders the conventional portfolio. */
+/** Saran Universe: the optional game version of the portfolio, served at /universe. */
 export const CityApp = () => (
   <CityProvider>
-    <Shell />
+    <GameShell />
   </CityProvider>
 );
 

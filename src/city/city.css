@@ -458,6 +458,7 @@
 
 /* Light-theme safety for portaled dialogs opened in game mode */
 .sc-active .case-study, .sc-active .assistant-dialog { color: var(--sc-text); background: var(--sc-panel-solid); border-color: var(--sc-line); }
+.sc-active .assistant-form button { color: #06121a; }
 .sc-active .assistant-launcher { background: #0b0925; color: #22e6ff; border-color: rgba(34, 230, 255, .6); }
 
 /* Environment motion */

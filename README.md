@@ -1,29 +1,27 @@
-# Saran Universe
-
-> *Every system has a story. Explore mine.*
+# Saran S. | Data Platform Engineer
 
 **Live:** [saran-cloud-portfolio.vercel.app](https://saran-cloud-portfolio.vercel.app/)
 
-Most portfolios are a list of buzzwords with a headshot. This one is a small universe you can
-walk around in.
+My portfolio: a fast, conventional professional page with a case study for each project, plus an optional
+game version of the same work.
 
-I'm **Saran S.**, a Data Platform Engineer (AI & Cloud) from Chennai, India. I build data
-platforms on Azure, Databricks and Microsoft Fabric, and I automate the parts that slow them
-down. This site is where that work lives, told two ways:
+| URL | What it is |
+| --- | --- |
+| `/` | The professional page: experience, work, skills, credentials, about, contact |
+| `/work/<slug>` | One page per case study: problem, my role, architecture, challenges, outcomes |
+| `/universe` | **Saran Universe**, the optional game: a map, districts and missions |
 
-| | **Saran Universe** (game mode) | **Recruiter Mode** |
-| --- | --- | --- |
-| **For** | Curious people with five minutes | People with a shortlist and a deadline |
-| **Feels like** | An open-world intro, a map, districts, missions | A clean, fast, conventional portfolio |
-| **You get** | XP, badges, interactive engineering missions | Experience, skills, case studies, resume, contact form |
-| **Get there** | Default. Open the site | Header button, intro menu, or `/?mode=recruiter` |
+Older links keep working: `/?mode=recruiter` opens the professional page, and `/?mission=<id>` and `/?tour=1`
+forward to the same place under `/universe`. Both versions read the same content. Moving from the game to the
+professional page and back keeps your place in the game.
 
-Same content, same palette, same character. Only the pace changes. You can hop between the two
-at any time and the site remembers where you were.
+The build writes a real HTML file for each URL ([build/static-pages.ts](build/static-pages.ts), listed in
+[page-meta.ts](src/lib/page-meta.ts)), so deep links work on any static host, link previews show the right
+title, and unknown URLs return a 404. Adding a project to `portfolio.ts` with a `slug` is enough to publish its page.
 
 ---
 
-## A quick tour
+## A quick tour of the game
 
 1. **The opening.** A short cinematic, then a menu: *Start your journey*, *Enter Saran
    Universe*, *Recruiter Mode*, *Download resume*. Skip it any time. Replay it if you liked it.
@@ -38,9 +36,9 @@ at any time and the site remembers where you were.
    - **Operations HQ:** *See the platform. Then ask why.*
    - **Saran's Headquarters:** *The engineer behind the universe.* The dossier, resume and contact.
 4. **The missions.** Fourteen browser-only engineering simulations, plus the HQ dossier.
-   The **3-minute tour** (`/?tour=1`) offers
+   The **3-minute tour** (`/universe?tour=1`) offers
    three case study stops, links to the resume and Recruiter Mode, and a board for the eight
-   expansion missions. Start with **Harbor Dispatch** (`/?mission=harbor-dispatch`), then try
+   expansion missions. Start with **Harbor Dispatch** (`/universe?mission=harbor-dispatch`), then try
    **Backfill Planner**, **Least-Privilege Lab**, **Terraform Plan Review**, **Runbook Builder**,
    **KQL Detective**, **Agent Review**, or the cross-district **Platform Day** capstone.
    All evidence is fictional. Plans and KQL results are simulated; no cloud service or AI model
@@ -62,9 +60,7 @@ Portfolios tend to inflate. This one has rules:
 - No invented screenshots, metrics, savings or production claims.
 - Internal names, identifiers, tenants, endpoints and financial data are left out.
 - Open questions live in [docs/content-todo.md](docs/content-todo.md) (not shown on the site).
-- The [public resume](public/resume.pdf) leads with Azure Data Platform Engineer and lists
-  Associate Consultant (Data Engineering) at Capgemini. It omits the phone number, client
-  identifiers, and exact internal figures.
+- The site shows no phone number.
 
 Content lives in [src/data/portfolio.ts](src/data/portfolio.ts). Project diagrams are native HTML
 and CSS in [ProjectVisual.tsx](src/components/ProjectVisual.tsx), so they stay readable on a
@@ -74,11 +70,12 @@ phone.
 
 ## The look
 
-Deep navy sky, sunset magenta and orange, electric cyan for anything you can act on. Oswald for
-headlines, DM Sans for reading, IBM Plex Mono for small technical labels. One dark theme, shared
-by both modes, so switching never feels like changing websites. Colour tokens come from
-[city.css](src/city/city.css); Recruiter Mode restyles on top in
-[recruiter.css](src/city/recruiter.css) without touching the content components.
+**Professional pages:** warm off-white, near-black text and one blue accent. Newsreader for main headings, DM Sans
+for everything else, almost no motion. Styles are in [site.css](src/styles/site.css), scoped to `html.site`.
+To show a photo instead of initials, add the file to `public/` and set `profilePhoto` in `portfolio.ts`.
+
+**Saran Universe:** deep navy sky, sunset magenta and orange, electric cyan, Oswald headlines. Styles are in
+[city.css](src/city/city.css).
 
 Everything is original art direction in code. The skyline is SVG, the sun is CSS, and the map is
 a flat, hand-drawn city plan. It is deliberately not a photorealistic coastline (see
@@ -89,7 +86,7 @@ take it there).
 
 The stylized character in [src/assets/saran-character.png](src/assets/saran-character.png) was
 supplied by me and is used unmodified. It appears on the opening screen, player profile, map
-marker, district dossier and the Recruiter Mode hero, all through one module,
+marker and district dossier, all through one module,
 [character.ts](src/city/character.ts). Crops are tuned separately for big portraits and small
 circular avatars.
 
@@ -110,49 +107,12 @@ export would look sharper.
 - **Replay intro** re-runs the entrance on demand (the video clip when allowed, otherwise the code
   intro). It never replays by itself.
 
-**Recruiter Mode scroll experience** (inspired by the cinematic scroll pacing of
-[Rockstar's GTA VI page](https://www.rockstargames.com/VI) and the playful world of
-[Bruno Simon's portfolio](https://bruno-simon.com/); patterns re-implemented from scratch, nothing
-copied)
-
-- **A day in one scroll.** The hero is a sunrise: the sun climbs from behind the skyline on load.
-  As you scroll, a fixed backdrop ([ScrollSky.tsx](src/components/ScrollSky.tsx)) moves through
-  morning and daylight (a sun arcs across the right margin), then dusk, and ends in night with two
-  star layers, a moon and a dim skyline. The last sections of the page are fully night. On phones
-  the sun and moon are hidden to keep headings clear; the colour shift still happens.
-- **Hero.** The sun sets lower and the copy drifts up faster than the page as you scroll away.
-- **Saran Universe card** ([ScrollFilm.tsx](src/components/ScrollFilm.tsx), [film-frames.ts](src/components/film-frames.ts)):
-  a framed cinematic card between Credentials and Contact that invites the visitor into the game ("Explore the
-  work as a world", with an Enter Saran Universe button). As the card passes through the viewport a canvas blends
-  between 36 frames taken from the opening clip, so the clip plays with the scroll and rewinds when you scroll
-  back. The page keeps scrolling normally; nothing is pinned. The frames
-  (`public/videos/scroll/frame-001.webp` to `frame-036.webp`, 1024px wide, about 1.6 MB in total) are stills from
-  the clip, so this is the same footage and not a new video. They are requested only when the card is within
-  about two screens (first, middle and last frames first), so opening Recruiter Mode downloads none of them.
-  Reduced motion, Save-Data, phones and any load failure show the clip's final frame instead, with the same
-  text and button. If the clip is ever replaced, re-extract the frames and the home still from it.
-- **Network backdrop in the hero** ([NetworkBackdrop.tsx](src/components/NetworkBackdrop.tsx),
-  [network-scene.ts](src/components/network-scene.ts)): a canvas of slowly drifting nodes, thin cobalt
-  and cyan links, hexagon-outlined "service" nodes, a faint golden reflection from the horizon and
-  small data particles that slide along the links. It is deliberately thin where the headline, copy and
-  buttons sit, fades out toward the skyline, and runs at about 24 fps. It pauses when the hero is
-  off screen or the tab is hidden, and with `prefers-reduced-motion` draws one still frame. It is
-  code, not a video, and it is replaced by the optional Recruiter video clip if one is ever added.
-- **Progress bar** across the top of the page, and **chapter numbers** (01 to 06) that drift behind
-  each heading while the section rule draws itself in.
-- **Rise-in reveals.** Panels fade up, their contents follow one after another, and project
-  diagrams slide in from the side with a light parallax.
-- **Technology ribbon** ([TechMarquee.tsx](src/components/TechMarquee.tsx)): two rows slide in
-  opposite directions as it scrolls past. Names come from the Toolkit data, so nothing is invented.
-- **Experience timeline** whose line fills and nodes light up as you reach them, **Toolkit chips**
-  that pop in, and a **cursor spotlight** on panels (mouse only).
-- All of it is driven by CSS variables written by
-  [use-scroll-effects.ts](src/hooks/use-scroll-effects.ts), one `requestAnimationFrame`-throttled
-  scroll listener that writes only to small subtrees and animates only `transform` and `opacity`.
-  In a headless Edge run, scrolling the full page held a 17ms median frame time at 1440px.
+**Retired from the professional page.** The scroll-driven sky, film card, technology ribbon and network
+backdrop (`ScrollSky`, `ScrollFilm`, `TechMarquee`, `NetworkBackdrop`) are no longer mounted anywhere. The
+components and their tests are kept, with their styles in the unimported [recruiter.css](src/city/recruiter.css).
 
 **Everywhere:** `prefers-reduced-motion` turns the idle, twinkle, parallax, cinematic and all scroll
-effects off (the page renders static, the ribbon wraps, the progress bar is hidden). Touch devices
+effects off. Touch devices
 and screens under 768px skip the pointer effects too.
 
 ### Intro videos
@@ -164,7 +124,7 @@ interface, cropped with `object-fit: cover` so there are no black side areas, th
 title and menu. Its poster, `saran-universe-intro-poster.jpg`, is simply the clip's first frame.
 
 - Muted, `playsInline`, `autoplay`, never with sound. It is requested only when the game opening
-  mounts, so Recruiter Mode never downloads it (the file is in `public/`, never bundled).
+  mounts, so the professional pages never download it (the file is in `public/`, never bundled).
 - **Skip intro** (button, or any key) and **Replay intro** (on the menu). It plays once on a first
   visit and is remembered as seen once playback actually starts, so reloads and later navigation do
   not replay it.
@@ -184,11 +144,6 @@ with Save-Data, using only the 150 KB still and no video download. The clip and 
 (`--sc-film-x` in [city.css](src/city/city.css)) so the face stays clear of the title on 4:3 and 16:10 screens as
 well as 16:9. Under 901px, or if the still fails to load, the original sunset and portrait-card layout is used.
 If the clip is ever replaced, re-extract `saran-universe-home.jpg` from its exact last frame.
-
-**Recruiter Mode background clip (optional, not included).** If
-`src/assets/videos/recruiter-tech-intro.webm` or `.mp4` is added, [videos.ts](src/city/videos.ts)
-picks it up for the hero background (muted, `preload="none"`, skipped for reduced motion and
-Save-Data). With none present, nothing changes.
 
 ---
 
@@ -304,7 +259,7 @@ Event ingestion in the Vercel dashboard is not yet confirmed.
 | Where | What |
 | --- | --- |
 | [src/city](src/city) | The whole game layer: scenes, map, missions, state, character, videos |
-| [src/pages/Index.tsx](src/pages/Index.tsx) | The conventional portfolio used by Recruiter Mode |
+| [src/pages/Index.tsx](src/pages/Index.tsx) | The professional page |
 | [src/data/portfolio.ts](src/data/portfolio.ts) | All portfolio content |
 | [docs](docs) | Asset requirements, design reference, remediation status, content to-dos, screenshots |
 | [index.html](index.html) | Canonical URL, Open Graph, Twitter tags and Person structured data |

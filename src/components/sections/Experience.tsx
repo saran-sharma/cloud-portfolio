@@ -1,28 +1,32 @@
-import { portfolio } from "@/data/portfolio";
-import { SectionHeader } from "@/components/SectionHeader";
-import { Reveal } from "@/components/Reveal";
+import { portfolio, type Portfolio } from "@/data/portfolio";
+
+const VISIBLE_THEMES = 4;
+
+const Themes = ({ themes }: { themes: Portfolio["experience"][number]["themes"] }) => (
+  <ul className="pf-themes">
+    {themes.map((theme) => <li key={theme.title}><h4>{theme.title}</h4><p>{theme.text}</p></li>)}
+  </ul>
+);
 
 export const Experience = () => (
-  <section id="experience" className="section-space experience-section">
-    <div className="page-shell">
-      <SectionHeader eyebrow="Experience" title={<>What I do <em>day to day.</em></>} index="04" />
-      {portfolio.experience.map((experience) => (
-        <Reveal className="experience-layout" key={experience.company}>
-          <div className="experience-role">
-            <p className="experience-current"><span className="status-dot" aria-hidden="true" /> Current role</p>
-            <h3>{experience.role}</h3>
-            <p className="experience-company">{experience.company}</p>
-            <p className="experience-location">{experience.location}</p>
-            <p className="experience-since">{experience.since}</p>
-            <p className="experience-intro">{experience.intro}</p>
-          </div>
-          <ul className="experience-themes" data-progress="">
-            {experience.themes.map((theme) => (
-              <li key={theme.title} data-progress=""><h4>{theme.title}</h4><p>{theme.text}</p></li>
-            ))}
-          </ul>
-        </Reveal>
-      ))}
-    </div>
+  <section id="experience" className="pf-section pf-shell">
+    <h2>Experience</h2>
+    {portfolio.experience.map((job) => (
+      <div className="pf-job" key={job.company}>
+        <div className="pf-job-head">
+          <h3>{job.company}</h3>
+          <p>{job.role}</p>
+          <p className="pf-muted">{job.since}<br />{job.location}</p>
+        </div>
+        <div>
+          <p className="pf-job-intro">{job.intro}</p>
+          <Themes themes={job.themes.slice(0, VISIBLE_THEMES)} />
+          <details className="pf-more">
+            <summary>{job.themes.length - VISIBLE_THEMES} more areas of responsibility</summary>
+            <Themes themes={job.themes.slice(VISIBLE_THEMES)} />
+          </details>
+        </div>
+      </div>
+    ))}
   </section>
 );

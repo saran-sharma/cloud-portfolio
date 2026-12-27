@@ -8,7 +8,7 @@ import { trackResumeDownload } from "@/lib/analytics";
 
 /** Persistent in-game navigation. Recruiter Mode is always one click away. */
 export const GameNavigation = () => {
-  const { scene, canGoBack, back, goHome, goToMap, go, setMode } = useCity();
+  const { scene, canGoBack, back, goHome, goToMap, go, openPortfolio } = useCity();
   const [open, setOpen] = useState(false);
 
   return (
@@ -45,7 +45,7 @@ export const GameNavigation = () => {
       <div className="sc-hud-right">
         <ProgressTracker />
         <a className="sc-hud-btn is-resume" href={portfolio.profile.resumeUrl} download aria-label="Download resume" onClick={() => trackResumeDownload("game_hud")}><Download size={16} aria-hidden="true" /> <span>Resume</span></a>
-        <button type="button" className="sc-recruiter" aria-label="Recruiter Mode" onClick={() => setMode("recruiter")}><Users size={16} aria-hidden="true" /> <span>Recruiter<span className="sc-hud-mode-label"> Mode</span></span></button>
+        <button type="button" className="sc-recruiter" aria-label="Recruiter Mode" onClick={() => openPortfolio()}><Users size={16} aria-hidden="true" /> <span>Recruiter<span className="sc-hud-mode-label"> Mode</span></span></button>
       </div>
     </header>
   );

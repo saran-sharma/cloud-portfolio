@@ -1,5 +1,5 @@
 import { ArrowRight, BookOpen, Download, Route, Users } from "lucide-react";
-import { OpenCaseStudy } from "@/components/sections/Projects";
+import { OpenCaseStudy } from "@/components/CaseStudyDialog";
 import { DialogTrigger } from "@/components/ui/dialog";
 import { MISSIONS, districtForMission } from "@/city/data/districts";
 import { useCity } from "@/city/state/CityProvider";
@@ -18,7 +18,7 @@ const expansion: readonly MissionId[] = [
 ];
 
 export const RecruiterTour = () => {
-  const { go, progress, setMode, openProject } = useCity();
+  const { go, progress, openPortfolio, openProject } = useCity();
   const openMission = (id: MissionId) => go({ name: "mission", id });
 
   return (
@@ -56,7 +56,7 @@ export const RecruiterTour = () => {
         })}
       </ol>
       <div className="sc-ops-actions sc-tour-links">
-        <button type="button" className="sc-btn" onClick={() => setMode("recruiter", "projects")}><Users size={16} aria-hidden="true" /> Continue in Recruiter Mode</button>
+        <button type="button" className="sc-btn" onClick={() => openPortfolio("projects")}><Users size={16} aria-hidden="true" /> Continue in Recruiter Mode</button>
         <a className="sc-btn is-quiet" href={portfolio.profile.resumeUrl} download onClick={() => trackResumeDownload("game_tour")}><Download size={16} aria-hidden="true" /> Download resume</a>
       </div>
       <section className="sc-section sc-tour-board" aria-labelledby="sc-tour-board-title">

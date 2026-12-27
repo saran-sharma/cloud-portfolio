@@ -1,5 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { BrowserRouter } from "react-router-dom";
+import App from "@/App";
 import { CityProvider } from "@/city/state/CityProvider";
 import { CityApp } from "@/city/components/CityApp";
 import { SaranOSIntro } from "@/city/components/SaranOSIntro";
@@ -30,7 +32,7 @@ const wide = (query: string) => query.includes("min-width: 768px") || query.incl
 const progress = () => JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "{}");
 const findVideo = (container: HTMLElement) => container.querySelector<HTMLVideoElement>("video.sc-intro-video");
 
-const renderIntro = () => render(<CityProvider><SaranOSIntro /></CityProvider>);
+const renderIntro = () => render(<BrowserRouter><CityProvider><SaranOSIntro /></CityProvider></BrowserRouter>);
 
 beforeEach(() => {
   window.localStorage.clear();
@@ -133,8 +135,8 @@ describe("Saran Universe opening video", () => {
 
   it("opens the title without autoplay from a first-visit mission link and still offers replay", async () => {
     mockMedia(desktop);
-    window.history.replaceState(null, "", "/?mission=platform-day&source=share");
-    const { container } = render(<CityApp />);
+    window.history.replaceState(null, "", "/universe?mission=platform-day&source=share");
+    const { container } = render(<BrowserRouter><CityApp /></BrowserRouter>);
     expect(await screen.findByRole("heading", { level: 1, name: "Platform Day" })).toBeInTheDocument();
     expect(progress().introSeen).toBe(false);
 
@@ -276,17 +278,17 @@ describe("Recruiter Mode and the video", () => {
   it("never mounts or requests the opening clip when opened directly", async () => {
     mockMedia(desktop);
     window.history.replaceState(null, "", "/?mode=recruiter");
-    const { container } = render(<CityApp />);
-    expect(await screen.findByRole("link", { name: "Download Resume" }, { timeout: 10000 })).toBeInTheDocument();
+    const { container } = render(<App />);
+    expect(await screen.findByRole("link", { name: "Download resume" }, { timeout: 10000 })).toBeInTheDocument();
     expect(container.querySelector("video")).toBeNull();
     expect(document.querySelector(`[src*="saran-universe-intro"]`)).toBeNull();
   });
 
   it("renders the hero name, title and resume without a video", () => {
     mockMedia(desktop);
-    const { container } = render(<Hero />);
+    const { container } = render(<BrowserRouter><Hero /></BrowserRouter>);
     expect(container.querySelector("video")).toBeNull();
     expect(screen.getAllByText(/Saran S\./i).length).toBeGreaterThan(0);
-    expect(screen.getByRole("link", { name: /Download Resume/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Download resume/i })).toBeInTheDocument();
   });
 });

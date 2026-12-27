@@ -79,7 +79,7 @@ describe("tour and exploration features", () => {
   it("opens all three tour stops, an existing case study, and the capstone deep link", async () => {
     window.history.replaceState(null, "", "/?tour=1");
     render(<App />);
-    expect(screen.getByRole("heading", { name: "The 3-minute tour" })).toBeVisible();
+    expect(await screen.findByRole("heading", { name: "The 3-minute tour" }, { timeout: 10000 })).toBeVisible();
     const stops = screen.getByRole("list", { name: "Tour stops" });
     expect(within(stops).getAllByRole("listitem")).toHaveLength(3);
     const tour = screen.getByRole("region", { name: "The 3-minute tour" });
@@ -103,7 +103,7 @@ describe("tour and exploration features", () => {
       window.history.replaceState(null, "", "/?tour=1");
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, missions: ["pipeline"], projects: ["ideas"], email: "private@example.test" }));
       render(<App />);
-      fireEvent.click(screen.getByRole("button", { name: /^Progress:/ }));
+      fireEvent.click(await screen.findByRole("button", { name: /^Progress:/ }, { timeout: 10000 }));
       const dialog = screen.getByRole("dialog");
       const copy = within(dialog).getByRole("button", { name: "Copy explorer summary" });
       fireEvent.click(copy);
