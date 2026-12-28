@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { portfolio } from "@/data/portfolio";
-import { OpenCaseStudy } from "@/components/sections/Projects";
+import { OpenCaseStudy } from "@/components/CaseStudyDialog";
 import { trackResumeDownload } from "@/lib/analytics";
 import { DialogTrigger } from "@/components/ui/dialog";
 import { DistrictEnvironment } from "@/city/components/DistrictEnvironment";
@@ -16,7 +16,7 @@ import type { DistrictId } from "@/city/types";
 
 export const DistrictScene = ({ id, intro = true }: { id: DistrictId; intro?: boolean }) => {
   const district = getDistrict(id);
-  const { progress, discoverDistrict, openProject, setMode } = useCity();
+  const { progress, discoverDistrict, openProject, openPortfolio } = useCity();
   const reduced = useReducedMotion();
   const [showIntro, setShowIntro] = useState(intro && !reduced);
   const [unlock, setUnlock] = useState(false);
@@ -85,7 +85,7 @@ export const DistrictScene = ({ id, intro = true }: { id: DistrictId; intro?: bo
                   <span>{portfolio.education[0].degree}, {portfolio.education[0].school}</span>
                   <p className="sc-actions">
                     <a className="sc-btn is-quiet" href={portfolio.profile.resumeUrl} download onClick={() => trackResumeDownload("game_hq")}>Download resume</a>
-                    <button type="button" className="sc-btn is-quiet" onClick={() => setMode("recruiter", "contact")}>Contact form</button>
+                    <button type="button" className="sc-btn is-quiet" onClick={() => openPortfolio("contact")}>Contact form</button>
                   </p>
                 </div>
               </div>

@@ -8,7 +8,7 @@ const TABS = ["Profile", "Experience", "Credentials", "Contact"] as const;
 type Tab = (typeof TABS)[number];
 
 export const EngineerMission = ({ onComplete }: { onComplete: () => void }) => {
-  const { setMode } = useCity();
+  const { openPortfolio } = useCity();
   const [tab, setTab] = useState<Tab>("Profile");
   const [seen, setSeen] = useState<Tab[]>(["Profile"]);
   const p = portfolio.profile;
@@ -68,7 +68,7 @@ export const EngineerMission = ({ onComplete }: { onComplete: () => void }) => {
               <li><a href={p.github} target="_blank" rel="noreferrer"><Github size={16} /> GitHub</a></li>
               <li><a href={p.resumeUrl} download onClick={() => trackResumeDownload("game_dossier")}><Download size={16} /> Download resume</a></li>
             </ul>
-            <div className="sc-actions"><button type="button" className="sc-btn" onClick={() => setMode("recruiter", "contact")}>Open the contact form in Recruiter Mode</button></div>
+            <div className="sc-actions"><button type="button" className="sc-btn" onClick={() => openPortfolio("contact")}>Open the contact form in Recruiter Mode</button></div>
           </>
         )}
       </div>

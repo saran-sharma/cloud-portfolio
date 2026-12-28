@@ -1,8 +1,9 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { MemoryRouter } from "react-router-dom";
 import { Hero } from "@/components/sections/Hero";
 import { characterAlt, characterImage } from "@/city/character";
-import { createTiltEngine } from "@/hooks/use-pointer-tilt";
+import { createTiltEngine, usePointerTilt } from "@/hooks/use-pointer-tilt";
 
 let queue: FrameRequestCallback[] = [];
 let clock = 0;
@@ -124,22 +125,30 @@ describe("tilt engine", () => {
   });
 });
 
-describe("hero portrait", () => {
+/** The professional hero no longer tilts anything, so the hook is exercised on a plain figure. */
+const TiltFigure = () => {
+  const { ref, interactive, handlers } = usePointerTilt<HTMLElement>();
+  return (
+    <figure ref={ref} className={interactive ? "is-interactive" : ""} {...handlers}>
+      <img src={characterImage} alt={characterAlt} />
+    </figure>
+  );
+};
+
+const renderHero = () => render(<MemoryRouter><Hero /></MemoryRouter>);
+
+describe("pointer tilt and the hero", () => {
   const portrait = () => screen.getByRole("img", { name: characterAlt }).closest("figure") as HTMLElement;
 
-  it("shows the character artwork with decorative layers hidden from assistive tech", () => {
-    render(<Hero />);
-    const figure = portrait();
-    expect(screen.getByRole("img", { name: characterAlt }).getAttribute("src")).toBe(characterImage);
-    ["photo-ambient", "photo-light", "photo-ruler"].forEach((name) => {
-      expect(figure.querySelector(`.${name}`)).toHaveAttribute("aria-hidden", "true");
-    });
-    expect(figure).not.toHaveClass("is-interactive");
+  it("keeps the game character and decorative motion layers out of the professional hero", () => {
+    const { container } = renderHero();
+    expect(screen.queryByRole("img", { name: characterAlt })).not.toBeInTheDocument();
+    expect(container.querySelector("canvas, video, .photo-ambient, .is-interactive")).toBeNull();
   });
 
   it("tilts with a mouse, ignores touch and settles back on leave", () => {
     mockMedia(true, false);
-    render(<Hero />);
+    render(<TiltFigure />);
     const figure = portrait();
     expect(figure).toHaveClass("is-interactive");
 
@@ -159,7 +168,7 @@ describe("hero portrait", () => {
 
   it("stays static when reduced motion is requested", () => {
     mockMedia(true, true);
-    render(<Hero />);
+    render(<TiltFigure />);
     const figure = portrait();
     expect(figure).not.toHaveClass("is-interactive");
     fireEvent.pointerMove(figure, { clientX: 400, clientY: 200, pointerType: "mouse" });
@@ -167,10 +176,11 @@ describe("hero portrait", () => {
     expect(figure.style.getPropertyValue("--nx")).toBe("");
   });
 
-  it("does not change the hero text or calls to action", () => {
-    render(<Hero />);
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("I build data platforms. I automate what slows them down.");
-    expect(screen.getByRole("link", { name: "Explore My Work" })).toHaveAttribute("href", "#projects");
-    expect(screen.getByRole("link", { name: "Download Resume" })).toHaveAttribute("href", "/resume.pdf");
+  it("shows the name, role, value statement and calls to action", () => {
+    renderHero();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Saran S. Data Platform Engineer");
+    expect(screen.getByText("I build data platforms and automate what slows them down.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Contact me" })).toHaveAttribute("href", "/#contact");
+    expect(screen.getByRole("link", { name: "Download resume" })).toHaveAttribute("href", "/resume.pdf");
   });
 });

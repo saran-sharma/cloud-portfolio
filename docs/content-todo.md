@@ -47,7 +47,7 @@ Source: `Resume (1).pdf` (Azure Data Platform Engineer headline, 04/2023 - Prese
 | Item | Resume says | Website says | Decision |
 | --- | --- | --- | --- |
 | Job title | Senior Cloud & DevOps Engineer | Data Platform Engineer | The resume keeps the Senior title while its headline says Azure Data Platform Engineer. Confirm which title the website should use. |
-| Download Resume file | New resume has the data content | [public/resume.pdf](../public/resume.pdf) is still the older resume (Cloud & DevOps, AZ-104 to Databricks list, no data work) | Replace it with the updated resume? Not done, because it names the client and internal figures that the website generalizes. |
+| Download Resume file | Current resume | [public/resume.pdf](../public/resume.pdf) shows a phone number, the client name and exact figures that the website leaves out | Supply a cleaned PDF, or accept the difference. |
 | Employment date | 04/2023 - Present | "At Capgemini since April 2023" | Shown at company level only, not as a role start date. |
 | Experience years | 3+ years | Not stated | Add "3+ years" if you want it. |
 | Skills not shown | AWS working knowledge, Prometheus, Grafana, n8n, Linux, Windows Server | Not shown | Decide whether any belong in the toolkit. |
@@ -67,5 +67,5 @@ Source: `Resume (1).pdf` (Azure Data Platform Engineer headline, 04/2023 - Prese
 - **PIM & Access Review:** which parts are live; a sanitized runbook excerpt.
 - **Copilot Studio + MCP:** which tools work end to end and what is unfinished.
 - **GymFlow AI:** a link, screenshots or the pilot's scope, if you want to share it.
-- **Hero photo:** [src/assets/profilepic.jpeg](../src/assets/profilepic.jpeg) looks
-  heavily stylized. A natural, well-lit photo would feel more personal.
+- **Photo:** the About section shows initials for now, because
+  [src/assets/profilepic.jpeg](../src/assets/profilepic.jpeg) looks heavily stylized. A natural, well-lit photo would feel more personal.

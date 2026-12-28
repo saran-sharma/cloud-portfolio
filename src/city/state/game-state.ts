@@ -1,5 +1,5 @@
 import { DISTRICTS, MISSIONS } from "@/city/data/districts";
-import type { BadgeId, DistrictId, MissionId, Mode } from "@/city/types";
+import type { BadgeId, DistrictId, MissionId } from "@/city/types";
 
 export const STORAGE_KEY = "saran-city:progress:v1";
 
@@ -148,9 +148,3 @@ export function saveProgress(progress: Progress, storage: Pick<Storage, "setItem
     // Storage can be unavailable (private mode, quota). Progress then lasts for the session only.
   }
 }
-
-export const readModeFromUrl = (): Mode => {
-  if (typeof window === "undefined") return "game";
-  const params = new URLSearchParams(window.location.search);
-  return params.get("mode") === "recruiter" ? "recruiter" : "game";
-};

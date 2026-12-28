@@ -1,101 +1,80 @@
-import { useState } from "react";
-import { ArrowUpRight } from "lucide-react";
-import { portfolio, type Project } from "@/data/portfolio";
-import { SectionHeader } from "@/components/SectionHeader";
-import { Reveal } from "@/components/Reveal";
+import { useRef, useState, type KeyboardEvent } from "react";
+import { ArrowRight } from "lucide-react";
+import { Link } from "react-router-dom";
+import accessScene from "@/assets/book/access.webp";
+import metricsScene from "@/assets/book/metrics.webp";
+import portScene from "@/assets/book/port.webp";
+import azureDrawing from "@/assets/drawings/azure-data-platform.webp";
+import copilotDrawing from "@/assets/drawings/copilot-mcp-integration.webp";
+import gymflowDrawing from "@/assets/drawings/gymflow-ai.webp";
+import incidentDrawing from "@/assets/drawings/incident-intelligence.webp";
+import costDrawing from "@/assets/drawings/operational-health-cost.webp";
+import storageDrawing from "@/assets/drawings/storage-modernization.webp";
 import { ProjectVisual } from "@/components/ProjectVisual";
-import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { SectionHeading } from "@/components/SectionHeading";
+import { portfolio } from "@/data/portfolio";
 
-const CaseStudy = ({ project }: { project: Project }) => {
-  const sections: { title: string; body: React.ReactNode }[] = [
-    { title: "Why it exists", body: project.why ? <p>{project.why}</p> : null },
-    { title: "What I worked on", body: <p>{project.role}</p> },
-    {
-      title: "Engineering challenges",
-      body: project.challenges?.length ? <ul>{project.challenges.map((item) => <li key={item}>{item}</li>)}</ul> : null,
-    },
-    { title: "Outcomes", body: project.outcomes?.length ? <ul>{project.outcomes.map((item) => <li key={item}>{item}</li>)}</ul> : null },
-    { title: "Tools", body: project.tools.length ? <ul className="plain-list">{project.tools.map((tool) => <li key={tool}>{tool}</li>)}</ul> : null },
-  ];
-  return (
-    <DialogContent className="case-study">
-      <p className="eyebrow">{project.workType} <span aria-hidden="true">&middot;</span> {project.category}</p>
-      <DialogTitle className="case-study-title">{project.title}</DialogTitle>
-      <DialogDescription className="case-study-description">{project.what}</DialogDescription>
-      <ProjectVisual project={project} />
-      <div className="cs-sections">
-        {sections.filter((section) => section.body).map((section) => (
-          <section className="cs-section" key={section.title}><h3>{section.title}</h3><div>{section.body}</div></section>
-        ))}
-      </div>
-      <p className="case-study-footnote">Internal names, identifiers and financial data are left out of this overview.</p>
-    </DialogContent>
-  );
+/** Phones show the project's scene from the book: its diagram gets too tall there and stays on the case study page. */
+const SCENES: Record<string, string> = { "metrics-platform": metricsScene, "dataset-onboarding": portScene, "pim-access-review": accessScene };
+const DRAWINGS: Record<string, string> = {
+  "operational-health-cost": costDrawing,
+  "incident-intelligence": incidentDrawing,
+  "storage-modernization": storageDrawing,
+  "azure-data-platform": azureDrawing,
+  "copilot-mcp-integration": copilotDrawing,
+  "gymflow-ai": gymflowDrawing,
 };
-
-export const OpenCaseStudy = ({ project, children }: { project: Project; children: React.ReactNode }) => {
-  const [open, setOpen] = useState(false);
-  return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      {children}
-      {open && <CaseStudy project={project} />}
-    </Dialog>
-  );
-};
-
-const FeaturedProject = ({ project, index }: { project: Project; index: number }) => (
-  <Reveal progress className={`feature ${index === 0 ? "is-lead" : ""} ${index % 2 === 1 ? "is-flipped" : ""}`}>
-    <article id={`work-${project.id}`} className="feature-body">
-      <p className="feature-meta"><span>{String(index + 1).padStart(2, "0")}</span> {project.category}</p>
-      <h3>{project.title}</h3>
-      <p className="feature-summary">{project.summary}</p>
-      <dl className="feature-facts">
-        <div><dt>My part</dt><dd>{project.myPart}</dd></div>
-        <div><dt>Tools</dt><dd>{project.tools.slice(0, 5).join(", ")}</dd></div>
-        {project.highlight && <div><dt>Result</dt><dd>{project.highlight}</dd></div>}
-      </dl>
-      <OpenCaseStudy project={project}>
-        <DialogTrigger asChild>
-          <button className="project-open" aria-label={`View case study: ${project.title}`}>View case study <ArrowUpRight size={18} /></button>
-        </DialogTrigger>
-      </OpenCaseStudy>
-    </article>
-    <div className="feature-visual"><ProjectVisual project={project} /></div>
-  </Reveal>
-);
-
-const AdditionalProject = ({ project, index }: { project: Project; index: number }) => (
-  <Reveal className="more-item">
-    <article id={`work-${project.id}`}>
-      <p className="feature-meta"><span>{String(index + 1).padStart(2, "0")}</span> {project.workType}</p>
-      <h4>{project.title}</h4>
-      <p>{project.summary}</p>
-      <OpenCaseStudy project={project}>
-        <DialogTrigger asChild>
-          <button className="project-open" aria-label={`View case study: ${project.title}`}>View case study <ArrowUpRight size={18} /></button>
-        </DialogTrigger>
-      </OpenCaseStudy>
-    </article>
-  </Reveal>
-);
+const lead = portfolio.projects.filter((project) => project.tier === "lead");
+const other = portfolio.projects.filter((project) => project.tier === "other");
 
 export const Projects = () => {
-  const featured = portfolio.projects.filter((project) => project.tier === "featured");
-  const additional = portfolio.projects.filter((project) => project.tier === "additional");
+  const [open, setOpen] = useState(0);
+  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const onKeyDown = (event: KeyboardEvent) => {
+    const last = lead.length - 1;
+    const next = { ArrowRight: open === last ? 0 : open + 1, ArrowLeft: open === 0 ? last : open - 1, Home: 0, End: last }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    setOpen(next);
+    tabs.current[next]?.focus();
+  };
   return (
-    <section id="projects" className="section-space projects-section">
-      <div className="page-shell">
-        <SectionHeader eyebrow="Selected work" title={<>Work I can <em>explain end to end.</em></>} subtitle="Six projects I can walk through in detail, plus three more. Details are anonymized." index="02" />
-        <div className="feature-list">
-          {featured.map((project, index) => <FeaturedProject key={project.id} project={project} index={index} />)}
-        </div>
-        <div className="more-work">
-          <h3 className="more-heading">More engineering work</h3>
-          <div className="more-grid">
-            {additional.map((project, index) => <AdditionalProject key={project.id} project={project} index={featured.length + index} />)}
-          </div>
-        </div>
+    <section id="projects" className="pf-section pf-shell">
+      <SectionHeading label="Work" title="Work I can explain end to end">Nine case studies. Client and internal details are anonymized.</SectionHeading>
+      <div className="pf-tabs" role="tablist" aria-label="Main case studies">
+        {lead.map((project, index) => (
+          <button
+            key={project.id} type="button" role="tab" id={`tab-${project.slug}`} aria-controls={`panel-${project.slug}`}
+            aria-selected={index === open} tabIndex={index === open ? 0 : -1}
+            ref={(element) => { tabs.current[index] = element; }} onClick={() => setOpen(index)} onKeyDown={onKeyDown}
+          >{project.tab ?? project.title}</button>
+        ))}
       </div>
+      {lead.map((project, index) => (
+        <article key={project.id} className="pf-lead" role="tabpanel" id={`panel-${project.slug}`} aria-labelledby={`tab-${project.slug}`} hidden={index !== open}>
+          <div className="pf-lead-text">
+            <h3><Link to={`/work/${project.slug}`}>{project.title}</Link></h3>
+            <p>{project.summary}</p>
+            {project.highlight && <p className="pf-result">{project.highlight}</p>}
+            <Link className="pf-link" to={`/work/${project.slug}`} aria-label={`Read the case study: ${project.title}`}>Read the case study <ArrowRight size={16} aria-hidden="true" /></Link>
+          </div>
+          <div className="pf-lead-visual"><ProjectVisual project={project} /></div>
+          <img className="pf-lead-scene" src={SCENES[project.slug]} alt="" width={1200} height={750} loading="lazy" decoding="async" />
+        </article>
+      ))}
+      <h3 className="pf-subhead">More work</h3>
+      <ul className="pf-cards">
+        {other.map((project) => (
+          <li key={project.id}>
+            <Link to={`/work/${project.slug}`}>
+              <img src={DRAWINGS[project.slug]} alt="" width={900} height={500} loading="lazy" decoding="async" />
+              <strong>{project.title}</strong>
+              <em>{project.workType}</em>
+              <span>{project.summary}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 };

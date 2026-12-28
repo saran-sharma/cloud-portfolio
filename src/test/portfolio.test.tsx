@@ -4,10 +4,11 @@ import emailjs from "@emailjs/browser";
 import { track } from "@vercel/analytics";
 import App from "@/App";
 import { Contact } from "@/components/sections/Contact";
-import { Projects } from "@/components/sections/Projects";
+import { OpenCaseStudy } from "@/components/CaseStudyDialog";
+import { DialogTrigger } from "@/components/ui/dialog";
 import { SaranAI } from "@/components/SaranAI";
 import { portfolio } from "@/data/portfolio";
-import { characterAlt, characterImage } from "@/city/character";
+import { characterAlt } from "@/city/character";
 import { isEmailJsConfigured, openMailto } from "@/lib/contact";
 import { getPortfolioResponse } from "@/lib/portfolio-assistant";
 
@@ -36,7 +37,7 @@ beforeEach(() => {
   vi.stubEnv("VITE_EMAILJS_TEMPLATE_ID", "");
   vi.stubEnv("VITE_EMAILJS_PUBLIC_KEY", "");
   window.localStorage.clear();
-  window.history.replaceState(null, "", "/?mode=recruiter");
+  window.history.replaceState(null, "", "/");
 });
 
 afterEach(() => {
@@ -49,30 +50,30 @@ describe("Portfolio identity and navigation", () => {
   it("renders the supplied positioning without inflated titles or metrics", async () => {
     render(<App />);
     await screen.findByRole("button", { name: "SaranAI" }, { timeout: 10000 });
-    expect(screen.getByText("Data Platform Engineer | AI & Cloud")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("I build data platforms. I automate what slows them down.");
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Saran S., Data Platform Engineer.");
-    expect(screen.getByRole("link", { name: "Explore My Work" })).toHaveAttribute("href", "#projects");
-    const portrait = screen.getByRole("img", { name: characterAlt });
-    expect(portrait.getAttribute("src")).toBe(characterImage);
-    expect(portrait).toHaveAttribute("loading", "eager");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Saran S. Data Platform Engineer");
+    expect(screen.getByText("I build data platforms and automate what slows them down.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "See the work" })).toHaveAttribute("href", "/#projects");
+    expect(screen.getByRole("link", { name: "Contact me" })).toHaveAttribute("href", "/#contact");
+    expect(screen.queryByRole("img", { name: characterAlt })).not.toBeInTheDocument();
     expect(screen.queryByText(/Senior Cloud|petabyte|under 30 minutes|40%|unverified|Platform Atlas|Powering/i)).not.toBeInTheDocument();
     expect(portfolio.certifications).toHaveLength(5);
     expect(screen.getByText("Claude Certified Associate - Foundations")).toBeInTheDocument();
     expect(screen.getByText("Microsoft Certified: Fabric Data Engineer Associate (DP-700)")).toBeInTheDocument();
-    expect(screen.getByText("Capgemini, Chennai")).toBeInTheDocument();
-    expect(screen.getByText("At Capgemini since April 2023")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Capgemini" })).toBeInTheDocument();
+    expect(screen.getByText(/At Capgemini since April 2023/)).toBeInTheDocument();
     for (const link of screen.getAllByRole("link")) {
       const href = link.getAttribute("href");
-      if (href?.startsWith("#")) expect(document.getElementById(href.slice(1))).not.toBeNull();
+      const anchor = href?.match(/^\/?#(.+)$/)?.[1];
+      if (anchor) expect(document.getElementById(anchor)).not.toBeNull();
+      expect(href).not.toMatch(/^tel:/);
     }
-    const download = screen.getByRole("link", { name: "Download Resume" });
+    const download = screen.getByRole("link", { name: "Download resume" });
     expect(download).toHaveAttribute("href", "/resume.pdf");
     expect(download).toHaveAttribute("download");
   }, 20000);
 
-  it("supports menu dismissal and always uses the single dark Saran Universe theme", async () => {
-    window.localStorage.setItem("theme", "light");
+  it("supports menu dismissal and always uses the single light professional theme", async () => {
+    window.localStorage.setItem("theme", "dark");
     render(<App />);
     await screen.findByRole("button", { name: "SaranAI" }, { timeout: 10000 });
     const menu = screen.getByRole("button", { name: "Open navigation" });
@@ -82,9 +83,21 @@ describe("Portfolio identity and navigation", () => {
     expect(menu).toHaveAttribute("aria-expanded", "false");
     expect(menu).toHaveFocus();
     expect(screen.queryByRole("button", { name: /theme/i })).toBeNull();
-    expect(document.documentElement).toHaveClass("dark");
-    expect(document.documentElement).not.toHaveClass("light");
+    expect(document.documentElement).toHaveClass("site");
   }, 20000);
+
+  it("orders the page for a recruiter: the book band, about, experience, work, skills, credentials, contact", () => {
+    const { container } = render(<App />);
+    expect(Array.from(container.querySelectorAll("main > section")).map((section) => section.id)).toEqual(["top", "book", "about", "experience", "projects", "skills", "certifications", "contact"]);
+  });
+
+  it("only shows hero proof that the linked page backs up", () => {
+    const outcomes = portfolio.projects.flatMap((project) => (project.outcomes ?? []).map((text) => ({ path: `/work/${project.slug}`, text })));
+    for (const item of portfolio.proof) {
+      if (item.to === "/#certifications") expect(Number(item.value)).toBe(portfolio.certifications.length);
+      else expect(outcomes.some((outcome) => outcome.path === item.to && outcome.text.includes(item.value))).toBe(true);
+    }
+  });
 
   it("preserves the unknown-route recovery page", () => {
     window.history.replaceState(null, "", "/missing-page");
@@ -97,11 +110,78 @@ describe("Portfolio identity and navigation", () => {
 });
 
 describe("Public case studies", () => {
-  it("shows six featured projects and three more, each with an accessible case study", async () => {
-    render(<Projects />);
-    expect(portfolio.projects.filter((project) => project.tier === "featured")).toHaveLength(6);
-    expect(screen.getAllByRole("button", { name: /^View case study:/ })).toHaveLength(9);
-    expect(screen.getByRole("heading", { name: "More engineering work" })).toBeInTheDocument();
+  it("shows three lead projects and six more, each with its own case study page", async () => {
+    render(<App />);
+    expect(portfolio.projects.filter((project) => project.tier === "lead")).toHaveLength(3);
+    expect(screen.getAllByRole("link", { name: /^Read the case study:/, hidden: true })).toHaveLength(3);
+    expect(screen.getByRole("heading", { name: "More work" })).toBeInTheDocument();
+    for (const project of portfolio.projects) {
+      const link = document.querySelector<HTMLAnchorElement>(`main a[href="/work/${project.slug}"]`);
+      expect(link).not.toBeNull();
+      fireEvent.click(link as HTMLAnchorElement);
+      expect(await screen.findByRole("heading", { level: 1, name: project.title })).toBeInTheDocument();
+      expect(window.location.pathname).toBe(`/work/${project.slug}`);
+      expect(document.title).toContain(project.title);
+      expect(screen.getByRole("main")).toHaveFocus();
+      const page = within(screen.getByRole("main"));
+      expect(page.getByText(project.what)).toBeInTheDocument();
+      expect(page.getByRole("heading", { name: "My role" })).toBeInTheDocument();
+      expect(page.getByText(project.role)).toBeInTheDocument();
+      expect(Boolean(page.queryByRole("heading", { name: "Problem" }))).toBe(Boolean(project.why));
+      expect(Boolean(page.queryByRole("heading", { name: "Architecture" }))).toBe(Boolean(project.visual));
+      expect(Boolean(page.queryByRole("figure"))).toBe(Boolean(project.visual));
+      expect(Boolean(page.queryByRole("heading", { name: "Challenges" }))).toBe(Boolean(project.challenges?.length));
+      expect(page.getByRole("heading", { name: "Outcomes" })).toBeInTheDocument();
+      expect(Boolean(page.queryByText(/don't have a measured outcome/))).toBe(!project.outcomes?.length);
+      fireEvent.click(page.getByRole("link", { name: "All work" }));
+      expect(await screen.findByRole("heading", { name: "Work I can explain end to end" })).toBeInTheDocument();
+    }
+  }, 30000);
+
+  it("switches the lead projects with tabs that work by click and by arrow keys", () => {
+    render(<App />);
+    const tabs = within(screen.getByRole("tablist", { name: "Main case studies" })).getAllByRole("tab");
+    const lead = portfolio.projects.filter((project) => project.tier === "lead");
+    expect(tabs.map((tab) => tab.textContent)).toEqual(lead.map((project) => project.tab));
+    const expectOpen = (index: number) => {
+      expect(tabs.map((tab) => tab.getAttribute("aria-selected"))).toEqual(lead.map((_, i) => String(i === index)));
+      expect(tabs.map((tab) => tab.tabIndex)).toEqual(lead.map((_, i) => (i === index ? 0 : -1)));
+      const panel = screen.getByRole("tabpanel");
+      expect(panel).toHaveAttribute("aria-labelledby", tabs[index].id);
+      expect(within(panel).getByRole("heading", { name: lead[index].title })).toBeInTheDocument();
+    };
+    expectOpen(0);
+    fireEvent.click(tabs[1]);
+    expectOpen(1);
+    fireEvent.keyDown(tabs[1], { key: "ArrowRight" });
+    expectOpen(2);
+    expect(tabs[2]).toHaveFocus();
+    fireEvent.keyDown(tabs[2], { key: "ArrowRight" });
+    expectOpen(0);
+    fireEvent.keyDown(tabs[0], { key: "End" });
+    expectOpen(2);
+  });
+
+  it("opens a case study directly, keeps internal project names out of URLs, and rejects unknown ones", () => {
+    window.history.replaceState(null, "", "/work/metrics-platform/");
+    const { unmount } = render(<App />);
+    expect(screen.getByRole("heading", { level: 1, name: "Enterprise Metrics Platform & Dashboard" })).toBeInTheDocument();
+    unmount();
+    const slugs = portfolio.projects.map((project) => project.slug);
+    expect(new Set(slugs).size).toBe(9);
+    slugs.forEach((slug) => expect(slug).not.toMatch(/fmcp|^ideas$/));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    window.history.replaceState(null, "", "/work/unknown");
+    render(<App />);
+    expect(screen.getByRole("heading", { name: "404" })).toBeInTheDocument();
+  });
+
+  it("offers every case study as an accessible dialog for the game", async () => {
+    render(<>{portfolio.projects.map((project) => (
+      <OpenCaseStudy key={project.id} project={project}>
+        <DialogTrigger asChild><button>View case study: {project.title}</button></DialogTrigger>
+      </OpenCaseStudy>
+    ))}</>);
     for (const project of portfolio.projects) {
       fireEvent.click(screen.getByRole("button", { name: `View case study: ${project.title}` }));
       const dialog = await screen.findByRole("dialog");
@@ -255,6 +335,7 @@ describe("Analytics events", () => {
   });
 
   it("tracks a direct Recruiter Mode visit once", async () => {
+    window.history.replaceState(null, "", "/?mode=recruiter");
     render(<App />);
     await screen.findByRole("button", { name: "SaranAI" }, { timeout: 10000 });
     await waitFor(() => expect(track).toHaveBeenCalledWith("recruiter_mode_open", { source: "direct_link" }));
@@ -268,6 +349,8 @@ describe("Local portfolio guide", () => {
     expect(getPortfolioResponse("certifications")).toContain("Claude Certified Associate - Foundations, Anthropic (August 2026)");
     expect(getPortfolioResponse("experience")).toContain("Associate Consultant (Data Engineering) at Capgemini");
     expect(getPortfolioResponse("projects")).toContain("Reporting automation");
+    expect(getPortfolioResponse("phone")).toContain(portfolio.profile.email);
+    expect(getPortfolioResponse("phone")).not.toMatch(/\+91|\d{5}/);
     expect(getPortfolioResponse("weather tomorrow")).toContain("don't have verified information");
   });
 

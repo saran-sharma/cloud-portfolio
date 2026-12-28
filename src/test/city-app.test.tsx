@@ -51,7 +51,7 @@ beforeEach(() => {
   mockMedia(true);
   vi.stubGlobal("IntersectionObserver", class { observe() {} unobserve() {} disconnect() {} });
   window.localStorage.clear();
-  window.history.replaceState(null, "", "/");
+  window.history.replaceState(null, "", "/universe");
   window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
 });
 
@@ -151,19 +151,30 @@ describe("Recruiter Mode", () => {
   it("is available on every screen and shows the full portfolio", async () => {
     render(<App />);
     fireEvent.click(await screen.findByRole("button", { name: /Recruiter Mode/ }));
-    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("I build data platforms.");
-    expect(screen.getByRole("link", { name: "Download Resume" })).toHaveAttribute("href", "/resume.pdf");
+    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("Data Platform Engineer");
+    expect(screen.getByRole("link", { name: "Download resume" })).toHaveAttribute("href", "/resume.pdf");
     expect(screen.getByRole("heading", { name: /Work I can/ })).toBeInTheDocument();
     expect(screen.getByRole("form", { name: "Contact Saran" })).toBeInTheDocument();
     expect(screen.getByText("Microsoft Certified: Azure Administrator Associate (AZ-104)")).toBeInTheDocument();
-    expect(window.location.search).toBe("?mode=recruiter");
+    expect(window.location.pathname).toBe("/");
   });
 
-  it("opens directly from the URL without playing the game", async () => {
-    window.history.replaceState(null, "", "/?mode=recruiter");
+  it.each(["/", "/?mode=recruiter", "/?mode=recruiter&mission=pipeline", "/universe?mode=recruiter"])("opens directly from %s without playing the game", async (url) => {
+    window.history.replaceState(null, "", url);
     render(<App />);
-    expect(await screen.findByRole("link", { name: "Download Resume" })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Download resume" })).toBeInTheDocument();
+    expect(screen.getByRole("form", { name: "Contact Saran" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "SARAN UNIVERSE" })).not.toBeInTheDocument();
+    expect(document.documentElement).toHaveClass("site");
+  });
+
+  it("forwards old game links from / to /universe with their query", async () => {
+    window.history.replaceState(null, "", "/?tour=1&source=share");
+    render(<App />);
+    expect(await screen.findByRole("heading", { name: "The 3-minute tour" })).toBeInTheDocument();
+    expect(window.location.pathname).toBe("/universe");
+    expect(new URLSearchParams(window.location.search).get("source")).toBe("share");
+    expect(document.documentElement).not.toHaveClass("site");
   });
 
   it("keeps the player's place when switching modes and back", async () => {
@@ -171,8 +182,8 @@ describe("Recruiter Mode", () => {
     await openMap();
     await enterDistrict("Cloud Heights");
     fireEvent.click(screen.getByRole("button", { name: /Recruiter Mode/ }));
-    await screen.findByRole("link", { name: "Download Resume" });
-    fireEvent.click(screen.getByRole("button", { name: /Explore Saran Universe/ }));
+    await screen.findByRole("form", { name: "Contact Saran" });
+    fireEvent.click(screen.getByRole("link", { name: /Explore Saran Universe/ }));
     expect(await screen.findByRole("heading", { level: 1, name: "Cloud Heights" })).toBeInTheDocument();
     expect(window.location.search).toBe("");
   });

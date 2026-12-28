@@ -32,7 +32,7 @@ export const SaranAI = () => {
           {messages.map((message, index) => <p className={`assistant-message ${message.role === "visitor" ? "is-visitor" : ""}`} key={index}><span className="sr-only">{message.role === "visitor" ? "You" : "Guide"}: </span>{message.text}</p>)}
         </div>
         <div className="assistant-actions">
-          <DialogClose asChild><a href="#projects">Explore projects</a></DialogClose>
+          <DialogClose asChild><a href="/#projects">Explore projects</a></DialogClose>
           <a href={portfolio.profile.resumeUrl} download onClick={() => trackResumeDownload("assistant")}>Download resume</a>
           <a href={portfolio.profile.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
           <a href={portfolio.profile.github} target="_blank" rel="noreferrer">GitHub</a>

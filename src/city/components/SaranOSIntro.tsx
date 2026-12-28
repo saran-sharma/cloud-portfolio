@@ -38,7 +38,7 @@ function useWideScreen() {
 }
 
 export const SaranOSIntro = () => {
-  const { progress, markIntroSeen, go, setMode } = useCity();
+  const { progress, markIntroSeen, go, openPortfolio } = useCity();
   const reduced = useReducedMotion();
   const wide = useWideScreen();
   const [stillFailed, setStillFailed] = useState(false);
@@ -167,7 +167,7 @@ export const SaranOSIntro = () => {
             <button type="button" onClick={() => go({ name: "profile" })}><Play size={18} /> Start your journey</button>
             <button type="button" onClick={() => go({ name: "map" })}><Compass size={18} /> Enter Saran Universe</button>
             <button type="button" onClick={() => go({ name: "tour" })}><Compass size={18} aria-hidden="true" /> 3-minute tour</button>
-            <button type="button" onClick={() => setMode("recruiter")}><Users size={18} /> Recruiter Mode</button>
+            <button type="button" onClick={() => openPortfolio()}><Users size={18} /> Recruiter Mode</button>
             <a href={portfolio.profile.resumeUrl} download onClick={() => trackResumeDownload("game_intro")}><Download size={18} /> Download resume</a>
           </nav>
           <div className="sc-menu-foot">
@@ -184,7 +184,7 @@ export const SaranOSIntro = () => {
       </div>
 
       {!showMenu && <button type="button" className="sc-skip" onPointerDown={(event) => event.stopPropagation()} onClick={finish}>Skip intro</button>}
-      {!showMenu && <button type="button" className="sc-recruiter is-floating" onPointerDown={(event) => event.stopPropagation()} onClick={() => setMode("recruiter")}><Users size={16} /> <span>Recruiter Mode</span></button>}
+      {!showMenu && <button type="button" className="sc-recruiter is-floating" onPointerDown={(event) => event.stopPropagation()} onClick={() => openPortfolio()}><Users size={16} /> <span>Recruiter Mode</span></button>}
       <div className="sc-letterbox" aria-hidden="true" />
     </section>
   );
