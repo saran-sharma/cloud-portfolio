@@ -33,7 +33,7 @@ export const sign = (text: string, background: string, colour: string, width: nu
   new MeshLambertMaterial({
     side: FrontSide, toneMapped: false,
     map: print(Math.round(width * 640), Math.round(height * 640), (g) => {
-      const fit = (size: number) => { g.font = `800 ${Math.round(size)}px ${FONT}`; return g.measureText(text).width; };
+      const fit = (size: number) => { g.font = `700 ${Math.round(size)}px ${FONT}`; return g.measureText(text).width; };
       const size = height * 430;
       const wide = fit(size);
       if (wide > width * 590) fit((size * width * 590) / wide);

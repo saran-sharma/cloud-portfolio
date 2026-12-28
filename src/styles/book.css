@@ -1,83 +1,86 @@
-/* The pop-up book preview at /book. The canvas is sticky behind the text; the big name sits behind the canvas. */
-.bk { --ink: #141b33; --cream: #f6efe0; --blue: #1f4fc4; --mustard: #f3b53a; --clay: #d98a68; background: var(--mustard); color: var(--ink); font-family: 'Cabinet Grotesk', 'DM Sans', sans-serif; font-weight: 500; font-size: 1.1875rem; line-height: 1.5; }
+/* The hardcover book at /book. The canvas is sticky behind the text and shows the book on a walnut desk. */
+.bk { --ink: #2b2320; --paper: #f3ead6; --navy: #14295a; --gold: #e3b468; --desk: #120a06; background: var(--desk); color: var(--paper); font-family: 'DM Sans', system-ui, sans-serif; font-size: 1.0625rem; line-height: 1.55; }
 .bk main:focus { outline: none; }
-.bk :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
-.bk h1, .bk h2 { font-weight: 800; text-wrap: balance; }
-.bk h2 { font-size: clamp(1.75rem, 2.7vw, 2.5rem); line-height: 1.04; letter-spacing: -.02em; }
+.bk :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.bk h1, .bk h2, .bk-index strong { font-family: 'Newsreader', Georgia, serif; font-weight: 400; text-wrap: balance; }
+.bk h2 { font-size: clamp(1.75rem, 2.5vw, 2.25rem); line-height: 1.1; letter-spacing: -.012em; }
 
 .bk-track { position: relative; }
-.bk-canvas { position: sticky; top: 0; z-index: 1; display: block; width: 100%; height: 100vh; height: 100svh; margin-bottom: -100vh; margin-bottom: -100svh; pointer-events: none; opacity: 0; transition: opacity .5s; }
+.bk-stage { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.bk-canvas { position: sticky; top: 0; display: block; width: 100%; height: 100vh; height: 100svh; opacity: 0; transition: opacity .6s; }
 .bk-canvas[data-ready] { opacity: 1; }
 
-.bk-bar { position: sticky; top: 0; z-index: 2; height: 76px; margin-bottom: -76px; padding-inline: clamp(20px, 4vw, 64px); display: flex; align-items: center; justify-content: flex-end; gap: 16px; }
-.bk-loading { margin-right: auto; font-size: 1rem; }
+.bk-bar { position: sticky; top: 0; z-index: 4; height: 72px; margin-bottom: -72px; padding-inline: clamp(20px, 4vw, 64px); display: flex; align-items: center; justify-content: flex-end; gap: 16px; background: linear-gradient(rgba(18, 10, 6, .94) 45%, rgba(18, 10, 6, 0)); }
+.bk-loading { margin-right: auto; font-size: .9375rem; }
 .bk-bar nav { display: flex; gap: clamp(14px, 2.4vw, 34px); }
 .bk-bar a { display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
-.bk-bar a:hover { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
+.bk-bar a:hover { text-decoration: underline; text-underline-offset: 5px; }
 
 .bk-track > section { position: relative; padding-inline: clamp(20px, 4vw, 64px); }
-.bk-cover { background: var(--mustard); min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; padding-top: 84px; padding-bottom: clamp(28px, 5vh, 56px); }
-.bk-cover h1 { font-size: clamp(5rem, 23.5vw, 27rem); line-height: .8; letter-spacing: -.055em; margin-left: -.05em; white-space: nowrap; }
-.bk-intro { position: relative; z-index: 3; max-width: 23rem; font-size: 1.3125rem; line-height: 1.35; }
-.bk-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; margin-top: 22px; }
-.bk-button { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 10px 22px; background: var(--ink); color: var(--cream); font-size: 1.125rem; font-weight: 800; transition: background-color .15s; }
-.bk-button:hover { background: var(--blue); }
-.bk-text-link { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; font-size: 1.125rem; font-weight: 800; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.bk-cover { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; gap: 22px; padding-block: 84px 40px; }
+.bk-cover h1, .bk-intro { position: relative; z-index: 3; }
+.bk-cover h1 { font-size: clamp(3.5rem, 7.4vw, 7rem); line-height: .95; letter-spacing: -.03em; }
+.bk-intro { max-width: 25rem; font-size: 1.1875rem; line-height: 1.5; }
+.bk-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; margin-top: 26px; }
+.bk-button { display: inline-flex; align-items: center; gap: 10px; min-height: 50px; padding: 10px 22px; border-radius: 4px; background: var(--paper); color: var(--ink); font-weight: 600; transition: background-color .15s; }
+.bk-button:hover { background: var(--gold); }
+.bk-text-link { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; font-weight: 600; text-decoration: underline; text-underline-offset: 5px; }
 
-.bk-name { background: linear-gradient(var(--mustard) 45%, var(--clay)); }
-.bk-clay { background: var(--clay); }
-.bk-sea { background: #93bccb; }
-.bk-sage { background: #a9bf8f; }
-.bk-note { position: relative; z-index: 2; background: var(--cream); padding: 26px 28px 28px; max-width: 23.5rem; }
+.bk-note { position: relative; z-index: 2; border-radius: 4px; background: var(--paper); color: var(--ink); padding: 26px 28px 28px; max-width: 23rem; box-shadow: 0 18px 44px rgba(10, 4, 2, .45); }
 .bk-note p { margin-top: 12px; }
-.bk-note .bk-button { margin-top: 20px; }
+.bk-note .bk-button { margin-top: 20px; background: var(--navy); color: var(--paper); }
+.bk-note .bk-button:hover { background: #1f4fc4; }
 
-/* "Open the book" lands where the letters have finished rising. */
-.is-live #open { scroll-margin-top: -65vh; }
+/* "Open the book" lands on the open title page. */
+.is-live #open { scroll-margin-top: -20vh; }
 /* Heights match SCREENS in src/book/timeline.ts. */
-.is-live .bk-name { height: 200vh; height: 200svh; }
+.is-live .bk-title { height: 160vh; height: 160svh; }
 .is-live .bk-scene { height: 330vh; height: 330svh; }
 .is-live .bk-frame { position: sticky; top: 0; z-index: 3; height: 100vh; height: 100svh; padding-bottom: clamp(16px, 4vh, 40px); display: flex; align-items: flex-end; pointer-events: none; }
 .is-live .bk-note { pointer-events: auto; }
 
-.bk-still { position: relative; z-index: 1; width: min(100%, 1000px); height: auto; margin-inline: auto; }
+.bk-still { position: relative; z-index: 1; width: min(100%, 1000px); height: auto; margin-inline: auto; border-radius: 6px; }
 .bk-track:not(.is-live) > section { padding-bottom: 56px; }
-.bk-cover .bk-still { margin-top: -6vw; }
+.bk-track:not(.is-live) .bk-note { margin-top: 20px; }
 
-.bk-index { position: relative; z-index: 4; background: var(--blue); color: var(--cream); padding: clamp(64px, 10vw, 128px) clamp(20px, 4vw, 64px); }
-.bk-index :focus-visible { outline-color: var(--cream); }
-.bk-index h2 { font-size: clamp(2.5rem, 7vw, 6rem); letter-spacing: -.035em; }
-.bk-index ol { list-style: none; padding: 0; margin-block: clamp(32px, 5vw, 64px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr)); column-gap: 48px; }
-.bk-index li a { display: block; padding-block: 18px; min-height: 44px; }
-.bk-index strong { display: block; font-weight: 800; font-size: clamp(1.375rem, 2vw, 1.75rem); line-height: 1.15; }
-.bk-index li span { opacity: .88; }
-.bk-index li a:hover strong { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; }
-.bk-index .bk-button { background: var(--cream); color: var(--ink); }
-.bk-index .bk-button:hover { background: var(--mustard); }
+.bk-index { position: relative; z-index: 4; background: var(--navy); padding: clamp(64px, 9vw, 112px) clamp(20px, 4vw, 64px); }
+.bk-index h2 { font-size: clamp(2.25rem, 5vw, 4rem); letter-spacing: -.02em; }
+.bk-index ol { list-style: none; padding: 0; margin-block: clamp(32px, 5vw, 56px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr)); column-gap: 48px; }
+.bk-index li a { display: block; padding-block: 16px; min-height: 44px; }
+.bk-index strong { display: block; font-size: clamp(1.375rem, 2vw, 1.625rem); line-height: 1.2; }
+.bk-index li span { opacity: .86; }
+.bk-index li a:hover strong { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
 
 @media (max-width: 1100px) and (min-width: 761px) {
   .is-live .bk-note { max-width: 17.5rem; padding: 20px 22px 22px; font-size: 1rem; }
   .is-live .bk-note h2 { font-size: 1.5rem; }
-  .is-live .bk-intro { max-width: 17rem; font-size: 1.125rem; }
+  .is-live .bk-intro { max-width: 17rem; font-size: 1.0625rem; }
 }
 @media (max-width: 760px) {
   .bk-bar { height: 60px; margin-bottom: -60px; font-size: 1rem; }
   .bk-bar nav { gap: 12px; }
-  .bk-cover { padding-top: 72px; }
-  .bk-cover h1 { font-size: 25vw; }
-  .bk-intro { font-size: 1.1875rem; }
-  .bk-note { padding: 20px 22px 22px; max-width: none; font-size: 1.0625rem; }
+  .bk-cover { padding-block: 68px 24px; }
+  .bk-cover h1 { font-size: 17vw; }
+  .bk-intro { font-size: 1.0625rem; }
+  .bk-note { padding: 20px 22px 22px; max-width: none; font-size: 1rem; }
+  .bk-loading { position: absolute; top: 52px; left: 20px; }
+}
+/* Upright screens, the same limit as in src/book/scene.ts: the book sits between the name and the introduction. */
+@media (max-aspect-ratio: 105/100) {
+  .bk-cover { justify-content: space-between; }
+  .bk-intro { opacity: var(--intro, 1); }
+  .bk-intro:focus-within { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) { .bk-canvas { transition: none; } }
 /* Phones held sideways: keep the card beside the book. The summary is on the case study page. */
 @media (max-height: 500px) {
-  .bk-cover h1 { font-size: 19vw; }
+  .is-live .bk-cover { gap: 8px; padding-block: 56px 12px; }
+  .is-live .bk-intro p { display: none; }
+  .is-live .bk-actions { margin-top: 10px; }
   .is-live .bk-note { max-width: 15.5rem; padding: 14px 16px 16px; font-size: .9375rem; }
   .is-live .bk-note h2 { font-size: 1.25rem; }
   .is-live .bk-scene .bk-note p { display: none; }
   .is-live .bk-note .bk-button { margin-top: 12px; min-height: 44px; padding-inline: 16px; font-size: 1rem; }
 }
-
-@media (max-width: 760px) { .bk-loading { position: absolute; top: 56px; left: 20px; } }
-/* Very small phones: the cover needs the room, and the home page has just said the same thing. */
-@media (max-width: 760px) and (max-height: 700px) { .is-live .bk-intro p { display: none; } }
+/* Very small phones: the book needs the room. The home page and the case studies say the same thing. */
+@media (max-width: 760px) and (max-height: 700px) { .is-live .bk-intro p, .is-live .bk-scene .bk-note p { display: none; } }

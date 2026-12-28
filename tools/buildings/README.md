@@ -11,3 +11,5 @@ The site only needs the finished file; run this again only to change the model.
 
 `src/assets/book/sky.hdr` is Poly Haven's `kloofendal_48d_partly_cloudy_puresky`, scaled to 512 x 256. It lights the buildings and shows in the glass.
 Poly Haven publishes its assets under [CC0](https://polyhaven.com/license). Everything else is modelled by the script.
+
+The book's own materials are Poly Haven textures too: `desk.webp` is `black_walnut_veneer_01` recoloured, and `cloth.webp` and `cloth-normal.webp` are `rough_linen`. All of them are CC0.

@@ -6,13 +6,14 @@ import { trackResumeDownload } from "@/lib/analytics";
 import accessStill from "@/assets/book/access.webp";
 import coverStill from "@/assets/book/cover.webp";
 import metricsStill from "@/assets/book/metrics.webp";
-import nameStill from "@/assets/book/name.webp";
 import portStill from "@/assets/book/port.webp";
+import titleStill from "@/assets/book/title.webp";
 import "@/styles/book.css";
 
 const BookStage = lazy(() => import("@/book/BookStage"));
 
-const FONT_CSS = "https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@500,800&display=swap";
+/** The italic of the serif the site already uses, for the pages of the book. */
+const FONT_CSS = "https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap";
 
 const hasWebGL = () => {
   try { return Boolean(document.createElement("canvas").getContext("webgl2")); } catch { return false; }
@@ -29,9 +30,9 @@ class StageBoundary extends Component<{ onFail: () => void; children: ReactNode 
 const project = (slug: string) => portfolio.projects.find((item) => item.slug === slug)!;
 /** The case studies that have a scene, in the order of SCENES in src/book/timeline.ts. */
 const chapters = [
-  { project: project("metrics-platform"), picture: metricsStill, height: 528, tone: "clay" },
-  { project: project("dataset-onboarding"), picture: portStill, height: 528, tone: "sea" },
-  { project: project("pim-access-review"), picture: accessStill, height: 528, tone: "sage" },
+  { project: project("metrics-platform"), picture: metricsStill },
+  { project: project("dataset-onboarding"), picture: portStill },
+  { project: project("pim-access-review"), picture: accessStill },
 ];
 
 const Book = () => {
@@ -48,7 +49,7 @@ const Book = () => {
     document.head.append(link);
   }, []);
 
-  const still = (src: string, width: number, height: number) => (live ? null : <img className="bk-still" src={src} alt="" width={width} height={height} />);
+  const still = (src: string) => (live ? null : <img className="bk-still" src={src} alt="" width={1200} height={750} />);
 
   return (
     <div className="bk">
@@ -68,7 +69,7 @@ const Book = () => {
 
           <section className="bk-cover" aria-labelledby="book-title">
             <h1 id="book-title">{p.name}</h1>
-            {still(coverStill, 925, 879)}
+            {still(coverStill)}
             <div className="bk-intro">
               <p>{p.role} at {portfolio.experience[0].company}. {p.valueStatement}</p>
               <div className="bk-actions">
@@ -78,17 +79,17 @@ const Book = () => {
             </div>
           </section>
 
-          <section id="open" className="bk-name" aria-labelledby="name-title">
-            {still(nameStill, 1200, 594)}
+          <section id="open" className="bk-title" aria-labelledby="name-title">
+            {still(titleStill)}
             <div className="bk-frame"><div className="bk-note">
               <h2 id="name-title">Every page is something I built or run</h2>
               <p>{portfolio.proof.map((item) => `${item.value} ${item.label}`).slice(0, 2).join(". ")}.</p>
             </div></div>
           </section>
 
-          {chapters.map(({ project, picture, height, tone }) => (
-            <section key={project.slug} className={`bk-scene bk-${tone}`} aria-labelledby={`${project.slug}-title`}>
-              {still(picture, 1200, height)}
+          {chapters.map(({ project, picture }) => (
+            <section key={project.slug} className="bk-scene" aria-labelledby={`${project.slug}-title`}>
+              {still(picture)}
               <div className="bk-frame"><div className="bk-note">
                 <h2 id={`${project.slug}-title`}>{project.title}</h2>
                 <p>{project.summary}</p>

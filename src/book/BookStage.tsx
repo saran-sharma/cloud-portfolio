@@ -1,7 +1,8 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { FONT } from "./paper";
-import { createBookScene, type BookScene } from "./scene";
-import { stateAt, stillAt } from "./timeline";
+import { SERIF } from "./print";
+import { createBookScene, loadTextures, type BookScene } from "./scene";
+import { range, stateAt, stillAt } from "./timeline";
 
 type Props = {
   track: RefObject<HTMLElement>;
@@ -34,6 +35,8 @@ const BookStage = ({ track, onFail, onReady }: Props) => {
       frame = 0;
       if (!scene) return;
       const wanted = Math.max(0, scrollPosition());
+      // On upright screens the introduction would pass over the opening book, so the stylesheet fades it there.
+      trackElement.style.setProperty("--intro", String(1 - range(wanted, 0.05, 0.22)));
       if (still.matches) { scene.draw(stillAt(wanted), { x: 0, y: 0 }); return; }
       // Ease towards the scroll position so mouse-wheel steps do not look jerky.
       shown = shown < 0 || Math.abs(wanted - shown) > 2 ? wanted : shown + (wanted - shown) * 0.16;
@@ -58,10 +61,10 @@ const BookStage = ({ track, onFail, onReady }: Props) => {
 
     const start = async () => {
       // The printed pages are drawn once, so the typeface has to be ready first. Fall back after three seconds.
-      const fonts = Promise.all([document.fonts.load(`800 40px ${FONT}`), document.fonts.load(`500 40px ${FONT}`)]);
-      await Promise.race([fonts.catch(() => undefined), new Promise((resolve) => setTimeout(resolve, 3000))]);
+      const fonts = Promise.all([`700 40px ${FONT}`, `400 40px ${SERIF}`, `500 40px ${SERIF}`, `italic 400 40px ${SERIF}`].map((font) => document.fonts.load(font)));
+      const [textures] = await Promise.all([loadTextures(), Promise.race([fonts.catch(() => undefined), new Promise((resolve) => setTimeout(resolve, 3000))])]);
       if (cancelled) return;
-      scene = createBookScene(canvas);
+      scene = createBookScene(canvas, textures);
       tick();
       canvas.dataset.ready = "true";
       await scene.ready;
@@ -90,7 +93,7 @@ const BookStage = ({ track, onFail, onReady }: Props) => {
     };
   }, [track, onFail, onReady]);
 
-  return <canvas ref={canvasRef} className="bk-canvas" aria-hidden="true" />;
+  return <div className="bk-stage"><canvas ref={canvasRef} className="bk-canvas" aria-hidden="true" /></div>;
 };
 
 export default BookStage;
