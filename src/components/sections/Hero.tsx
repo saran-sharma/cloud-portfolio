@@ -1,8 +1,7 @@
 import { ArrowRight, Download } from "lucide-react";
 import { Link } from "react-router-dom";
-import { PlatformDiagram } from "@/components/PlatformDiagram";
+import { ToolBlocks } from "@/components/ToolBlocks";
 import { portfolio } from "@/data/portfolio";
-import { moreTools } from "@/data/tools";
 import { trackResumeDownload } from "@/lib/analytics";
 
 export const Hero = () => {
@@ -21,11 +20,8 @@ export const Hero = () => {
             <Link className="pf-link" to="/#projects">See the work <ArrowRight size={16} aria-hidden="true" /></Link>
           </div>
         </div>
-        <PlatformDiagram />
+        <ToolBlocks />
       </div>
-      <ul className="pf-logos pf-shell" aria-label="More tools I work with">
-        {moreTools.map(({ name, logo }) => <li key={name}><img src={logo} alt="" width={20} height={20} /> {name}</li>)}
-      </ul>
       <ul className="pf-proof pf-shell" aria-label="Proof">
         {portfolio.proof.map((item) => (
           <li key={item.label}><Link to={item.to}><strong>{item.value}</strong> <span>{item.label}</span></Link></li>
