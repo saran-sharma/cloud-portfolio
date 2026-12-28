@@ -67,5 +67,5 @@ Source: `Resume (1).pdf` (Azure Data Platform Engineer headline, 04/2023 - Prese
 - **PIM & Access Review:** which parts are live; a sanitized runbook excerpt.
 - **Copilot Studio + MCP:** which tools work end to end and what is unfinished.
 - **GymFlow AI:** a link, screenshots or the pilot's scope, if you want to share it.
-- **Photo:** the About section shows initials for now, because
-  [src/assets/profilepic.jpeg](../src/assets/profilepic.jpeg) looks heavily stylized. A natural, well-lit photo would feel more personal.
+- **Photo:** the About section shows a crop of [src/assets/profilepic.jpeg](../src/assets/profilepic.jpeg), which looks
+  heavily stylized. A natural, well-lit photo would feel more personal.
