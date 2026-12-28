@@ -1,16 +1,19 @@
 import { Component, Suspense, lazy, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowRight, Download } from "lucide-react";
 import { Link } from "react-router-dom";
-import { PLATES } from "@/book/timeline";
+import { LEADS } from "@/book/timeline";
 import { portfolio } from "@/data/portfolio";
 import { trackResumeDownload } from "@/lib/analytics";
 import accessStill from "@/assets/book/access.webp";
+import cableStill from "@/assets/book/cable.webp";
 import coverStill from "@/assets/book/cover.webp";
+import gymStill from "@/assets/book/gym.webp";
+import healthStill from "@/assets/book/health.webp";
+import incidentStill from "@/assets/book/incident.webp";
+import lakeStill from "@/assets/book/lake.webp";
 import metricsStill from "@/assets/book/metrics.webp";
-import plateFourStill from "@/assets/book/chapters-4-5.webp";
-import plateSixStill from "@/assets/book/chapters-6-7.webp";
-import plateEightStill from "@/assets/book/chapters-8-9.webp";
 import portStill from "@/assets/book/port.webp";
+import storageStill from "@/assets/book/storage.webp";
 import titleStill from "@/assets/book/title.webp";
 import "@/styles/book.css";
 
@@ -32,14 +35,18 @@ class StageBoundary extends Component<{ onFail: () => void; children: ReactNode 
 }
 
 const project = (slug: string) => portfolio.projects.find((item) => item.slug === slug)!;
-/** The case studies that have a scene, in the order of SCENES in src/book/timeline.ts. */
+/** In the order of SCENES in src/book/timeline.ts. */
 const chapters = [
   { project: project("metrics-platform"), picture: metricsStill },
   { project: project("dataset-onboarding"), picture: portStill },
   { project: project("pim-access-review"), picture: accessStill },
+  { project: project("operational-health-cost"), picture: healthStill },
+  { project: project("incident-intelligence"), picture: incidentStill },
+  { project: project("storage-modernization"), picture: storageStill },
+  { project: project("azure-data-platform"), picture: lakeStill },
+  { project: project("copilot-mcp-integration"), picture: cableStill },
+  { project: project("gymflow-ai"), picture: gymStill },
 ];
-
-const plateStills = [plateFourStill, plateSixStill, plateEightStill];
 
 const Book = () => {
   const track = useRef<HTMLDivElement>(null);
@@ -93,27 +100,13 @@ const Book = () => {
             </div></div>
           </section>
 
-          {chapters.map(({ project, picture }) => (
-            <section key={project.slug} className="bk-scene" aria-labelledby={`${project.slug}-title`}>
+          {chapters.map(({ project, picture }, i) => (
+            <section key={project.slug} className={i < LEADS ? "bk-scene" : "bk-scene is-short"} aria-labelledby={`${project.slug}-title`}>
               {still(picture)}
               <div className="bk-frame"><div className="bk-note">
                 <h2 id={`${project.slug}-title`}>{project.title}</h2>
                 <p>{project.summary}</p>
                 <Link className="bk-button" to={`/work/${project.slug}`} aria-label={`Read the case study: ${project.title}`}>Read the case study <ArrowRight size={18} aria-hidden="true" /></Link>
-              </div></div>
-            </section>
-          ))}
-
-          {PLATES.map((slugs, i) => (
-            <section key={slugs[0]} className="bk-plate" aria-label={slugs.map((slug) => project(slug).title).join(" and ")}>
-              {still(plateStills[i])}
-              <div className="bk-frame"><div className="bk-note">
-                {slugs.map(project).map(({ slug, title, category }) => (
-                  <Link key={slug} className="bk-chapter" to={`/work/${slug}`}>
-                    <h2>{title}</h2>
-                    <span>{category} <ArrowRight size={16} aria-hidden="true" /></span>
-                  </Link>
-                ))}
               </div></div>
             </section>
           ))}

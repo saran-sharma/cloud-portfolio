@@ -9,6 +9,7 @@ import { FONT, box, print } from "./paper";
 import { range, type SceneState } from "./timeline";
 
 const modelUrl = new URL("../assets/book/buildings.glb", import.meta.url).href;
+const moreUrl = new URL("../assets/book/buildings-more.glb", import.meta.url).href;
 const skyUrl = new URL("../assets/book/sky.hdr", import.meta.url).href;
 
 /** When a part starts rising, how long it takes (both as shares of the rise), and how deep below the page it starts. */
@@ -62,8 +63,9 @@ export type Buildings = { scenes: Building[]; group: Group; dispose: () => void 
 
 /** Loads the realistic scenes. `top` is the page height; anything below it is cut away, so parts rise through the paper. */
 export const loadBuildings = async (renderer: WebGLRenderer, top: number, build: ((kit: Kit) => Building)[]): Promise<Buildings> => {
-  const [model, sky] = await Promise.all([
-    new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(modelUrl),
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const [model, more, sky] = await Promise.all([
+    loader.loadAsync(modelUrl), loader.loadAsync(moreUrl),
     new HDRLoader().loadAsync(skyUrl),
   ]);
   sky.mapping = EquirectangularReflectionMapping;
@@ -87,16 +89,23 @@ export const loadBuildings = async (renderer: WebGLRenderer, top: number, build:
     }
     return material;
   };
-  let bare: MeshStandardMaterial | undefined;
+  const named = new Map<string, MeshStandardMaterial>();
   model.scene.traverse((object) => {
     if (!(object instanceof Mesh)) return;
     object.castShadow = true; object.receiveShadow = true;
     const material = finish(object.material as MeshStandardMaterial);
-    if (material.name === "paint") bare = material;
+    named.set(material.name, material);
+  });
+  const bare = named.get("paint")!;
+  // The second file has shapes only: its materials carry the names of the ones above, and take their textures from them.
+  more.scene.traverse((object) => {
+    if (!(object instanceof Mesh)) return;
+    object.castShadow = true; object.receiveShadow = true;
+    object.material = named.get((object.material as MeshStandardMaterial).name) ?? finish(object.material as MeshStandardMaterial);
   });
   const find = (name: string) => {
-    const part = model.scene.getObjectByName(name);
-    if (!part) throw new Error(`buildings.glb has no part called ${name}`);
+    const part = model.scene.getObjectByName(name) ?? more.scene.getObjectByName(name);
+    if (!part) throw new Error(`The building models have no part called ${name}`);
     return part;
   };
 
@@ -121,7 +130,7 @@ export const loadBuildings = async (renderer: WebGLRenderer, top: number, build:
     // The compressed parts carry their own scale and offset, so each copy sits inside a group that can be moved freely.
     copy: (name) => { const holder = new Group(); holder.add(find(name).clone()); return holder; },
     paint: (colour, roughness, metalness) => {
-      const material = bare!.clone();
+      const material = bare.clone();
       material.color.set(colour); material.roughness = roughness; material.metalness = metalness;
       return finish(material);
     },
@@ -133,7 +142,7 @@ export const loadBuildings = async (renderer: WebGLRenderer, top: number, build:
   const scenes = build.map((make) => make(kit));
   scenes.forEach((scene) => { scene.group.visible = false; group.add(scene.group); });
   const dispose = () => {
-    model.scene.traverse((object) => { if (object instanceof Mesh) object.geometry.dispose(); });
+    for (const { scene } of [model, more]) scene.traverse((object) => { if (object instanceof Mesh) object.geometry.dispose(); });
     materials.forEach((material) => { material.map?.dispose(); material.normalMap?.dispose(); material.dispose(); });
     environment.dispose();
   };
