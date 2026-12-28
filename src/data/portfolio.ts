@@ -230,14 +230,14 @@ export const projects: Project[] = [
 
 type Proof = { value: string; label: string; to: string };
 
-const profilePhoto: string | undefined = undefined;
+const profilePhoto: string | undefined = "/saran.webp";
 
 export const portfolio = {
   profile: {
     name: "Saran S.",
     initials: "SS",
     role: "Data Platform Engineer",
-    /** Set to a public path such as "/saran.jpg" to show a photo in the About section. Initials are used until then. */
+    /** A public path, shown in the About section. Set it to undefined to show initials instead. */
     photo: profilePhoto,
     valueStatement: "I build data platforms and automate what slows them down.",
     title: "Data Platform Engineer | AI & Cloud",

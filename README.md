@@ -76,7 +76,7 @@ phone.
 
 **Professional pages:** warm off-white, near-black text and one blue accent. Newsreader for main headings, DM Sans
 for everything else, almost no motion. Styles are in [site.css](src/styles/site.css), scoped to `html.site`.
-To show a photo instead of initials, add the file to `public/` and set `profilePhoto` in `portfolio.ts`.
+The About photo is `public/saran.webp` (4:5). To change it, replace the file, or point `profilePhoto` in `portfolio.ts` to another one.
 
 **Saran Universe:** deep navy sky, sunset magenta and orange, electric cyan, Oswald headlines. Styles are in
 [city.css](src/city/city.css).
