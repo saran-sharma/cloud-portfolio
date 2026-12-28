@@ -4,11 +4,11 @@ import { Menu, X } from "lucide-react";
 import { portfolio } from "@/data/portfolio";
 
 const links = [
+  { id: "about", label: "About" },
   { id: "experience", label: "Experience" },
   { id: "projects", label: "Work" },
   { id: "skills", label: "Skills" },
   { id: "certifications", label: "Credentials" },
-  { id: "about", label: "About" },
 ];
 
 export const Nav = () => {

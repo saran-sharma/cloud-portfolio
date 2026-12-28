@@ -1,3 +1,4 @@
+import { SectionHeading } from "@/components/SectionHeading";
 import { portfolio, type Portfolio } from "@/data/portfolio";
 
 const VISIBLE_THEMES = 4;
@@ -9,24 +10,26 @@ const Themes = ({ themes }: { themes: Portfolio["experience"][number]["themes"] 
 );
 
 export const Experience = () => (
-  <section id="experience" className="pf-section pf-shell">
-    <h2>Experience</h2>
-    {portfolio.experience.map((job) => (
-      <div className="pf-job" key={job.company}>
-        <div className="pf-job-head">
-          <h3>{job.company}</h3>
-          <p>{job.role}</p>
-          <p className="pf-muted">{job.since}<br />{job.location}</p>
-        </div>
-        <div>
-          <p className="pf-job-intro">{job.intro}</p>
+  <section id="experience" className="pf-section pf-band">
+    <div className="pf-shell">
+      <SectionHeading label="Experience" title="Where I work">{portfolio.experience[0].intro}</SectionHeading>
+      {portfolio.experience.map((job) => (
+        <div className="pf-job" key={job.company}>
+          <div className="pf-job-head">
+            <div>
+              <h3>{job.company}</h3>
+              <p>{job.since}<br />{job.location}</p>
+            </div>
+            <p>{job.role}</p>
+            <ul className="pf-chips" aria-label={`Main tools at ${job.company}`}>{job.tools.map((tool) => <li key={tool}>{tool}</li>)}</ul>
+          </div>
           <Themes themes={job.themes.slice(0, VISIBLE_THEMES)} />
           <details className="pf-more">
             <summary>{job.themes.length - VISIBLE_THEMES} more areas of responsibility</summary>
             <Themes themes={job.themes.slice(VISIBLE_THEMES)} />
           </details>
         </div>
-      </div>
-    ))}
+      ))}
+    </div>
   </section>
 );

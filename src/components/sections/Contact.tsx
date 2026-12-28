@@ -2,6 +2,7 @@ import { useRef, useState, type FormEvent } from "react";
 import emailjs from "@emailjs/browser";
 import { Download, Github, Linkedin, Loader2, Mail, Send } from "lucide-react";
 import { toast } from "sonner";
+import { SectionHeading } from "@/components/SectionHeading";
 import { portfolio } from "@/data/portfolio";
 import { buildMailto, isEmailJsConfigured, openMailto, type ContactDraft } from "@/lib/contact";
 import { trackResumeDownload } from "@/lib/analytics";
@@ -94,9 +95,9 @@ export const Contact = () => {
 
   return (
     <section id="contact" className="pf-section pf-shell">
-      <h2>Contact</h2>
       <div className="pf-contact">
           <div>
+            <SectionHeading label="Contact" title="Let's talk" />
             <p className="pf-lede">I'm open to relevant professional opportunities and engineering collaborations. If you're working on data platforms, cloud automation or AI-enabled operations, I'd like to hear about it.</p>
             <a className="pf-email" href={`mailto:${p.email}`}>{p.email}</a>
             <div className="pf-contact-links">

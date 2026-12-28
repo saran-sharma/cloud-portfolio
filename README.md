@@ -236,7 +236,7 @@ unverified.
 [App.tsx](src/App.tsx). Custom events come from [analytics.ts](src/lib/analytics.ts) and use
 **fixed labels only**, never anything a visitor typed:
 
-- `resume_download` with `source`: `recruiter_hero`, `contact`, `assistant`, `game_hud`,
+- `resume_download` with `source`: `recruiter_hero`, `about`, `contact`, `assistant`, `game_hud`,
   `game_intro`, `game_hq`, `game_dossier` or `game_tour`.
 - `recruiter_mode_open` with `source`: `direct_link` (landing on `?mode=recruiter`) or `game`
   (switching from the game, with `from` set to the scene name).

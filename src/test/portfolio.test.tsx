@@ -86,9 +86,9 @@ describe("Portfolio identity and navigation", () => {
     expect(document.documentElement).toHaveClass("site");
   }, 20000);
 
-  it("orders the page for a recruiter: the book band, experience, work, skills, credentials, about, contact", () => {
+  it("orders the page for a recruiter: the book band, about, experience, work, skills, credentials, contact", () => {
     const { container } = render(<App />);
-    expect(Array.from(container.querySelectorAll("main > section")).map((section) => section.id)).toEqual(["top", "book", "experience", "projects", "skills", "certifications", "about", "contact"]);
+    expect(Array.from(container.querySelectorAll("main > section")).map((section) => section.id)).toEqual(["top", "book", "about", "experience", "projects", "skills", "certifications", "contact"]);
   });
 
   it("only shows hero proof that the linked page backs up", () => {
@@ -113,7 +113,7 @@ describe("Public case studies", () => {
   it("shows three lead projects and six more, each with its own case study page", async () => {
     render(<App />);
     expect(portfolio.projects.filter((project) => project.tier === "lead")).toHaveLength(3);
-    expect(screen.getAllByRole("link", { name: /^Read the case study:/ })).toHaveLength(3);
+    expect(screen.getAllByRole("link", { name: /^Read the case study:/, hidden: true })).toHaveLength(3);
     expect(screen.getByRole("heading", { name: "More work" })).toBeInTheDocument();
     for (const project of portfolio.projects) {
       const link = document.querySelector<HTMLAnchorElement>(`main a[href="/work/${project.slug}"]`);
@@ -137,6 +137,30 @@ describe("Public case studies", () => {
       expect(await screen.findByRole("heading", { name: "Work I can explain end to end" })).toBeInTheDocument();
     }
   }, 30000);
+
+  it("switches the lead projects with tabs that work by click and by arrow keys", () => {
+    render(<App />);
+    const tabs = within(screen.getByRole("tablist", { name: "Main case studies" })).getAllByRole("tab");
+    const lead = portfolio.projects.filter((project) => project.tier === "lead");
+    expect(tabs.map((tab) => tab.textContent)).toEqual(lead.map((project) => project.tab));
+    const expectOpen = (index: number) => {
+      expect(tabs.map((tab) => tab.getAttribute("aria-selected"))).toEqual(lead.map((_, i) => String(i === index)));
+      expect(tabs.map((tab) => tab.tabIndex)).toEqual(lead.map((_, i) => (i === index ? 0 : -1)));
+      const panel = screen.getByRole("tabpanel");
+      expect(panel).toHaveAttribute("aria-labelledby", tabs[index].id);
+      expect(within(panel).getByRole("heading", { name: lead[index].title })).toBeInTheDocument();
+    };
+    expectOpen(0);
+    fireEvent.click(tabs[1]);
+    expectOpen(1);
+    fireEvent.keyDown(tabs[1], { key: "ArrowRight" });
+    expectOpen(2);
+    expect(tabs[2]).toHaveFocus();
+    fireEvent.keyDown(tabs[2], { key: "ArrowRight" });
+    expectOpen(0);
+    fireEvent.keyDown(tabs[0], { key: "End" });
+    expectOpen(2);
+  });
 
   it("opens a case study directly, keeps internal project names out of URLs, and rejects unknown ones", () => {
     window.history.replaceState(null, "", "/work/metrics-platform/");

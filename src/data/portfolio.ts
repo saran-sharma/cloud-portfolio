@@ -8,8 +8,10 @@ export type Project = {
   title: string;
   category: string;
   workType: string;
-  /** "lead" projects get a full block on the home page; the rest are listed compactly. */
+  /** "lead" projects get a tab with a full preview on the home page; the rest get a card. */
   tier: "lead" | "other";
+  /** A short name for the tab on the home page. Lead projects only. */
+  tab?: string;
   summary: string;
   myPart: string;
   highlight?: string;
@@ -31,6 +33,7 @@ export const projects: Project[] = [
     category: "Data platform / Analytics",
     workType: "Data engineering and reporting",
     tier: "lead",
+    tab: "Metrics platform",
     summary: "PySpark and Delta Lake pipelines on Azure Synapse that feed a governed, seven-domain metrics layer behind a Power BI dashboard, reconciled to the accepted numbers.",
     myPart: "Medallion pipelines, incremental ingestion, data quality gates, reconciliation and the metrics layer.",
     highlight: "3,499 date and metric pairs reconciled to the accepted dashboard.",
@@ -59,6 +62,7 @@ export const projects: Project[] = [
     category: "Data platform / Engineering",
     workType: "Data engineering",
     tier: "lead",
+    tab: "Dataset onboarding",
     summary: "A config-driven framework that onboards datasets from an internal big-data store into ADLS Gen2 Delta tables, and the large backfills and restatements run through it.",
     myPart: "Dataset onboarding, large backfills, schema drift handling and production repairs.",
     highlight: "Backfills of tens of billions of rows promoted to production.",
@@ -151,6 +155,7 @@ export const projects: Project[] = [
     category: "Cloud security / Automation",
     workType: "Automation and runbooks",
     tier: "lead",
+    tab: "Access reviews",
     summary: "PowerShell runbooks on Azure Automation, authenticated with Managed Identity, that discover PIM eligible assignments and automate access review reporting and ISO 27001 audit evidence.",
     myPart: "PowerShell automation, Managed Identity authentication, CSV reporting and SOPs.",
     highlight: "Access reviews and ISO 27001 audit evidence automated.",
@@ -232,7 +237,7 @@ export const portfolio = {
     name: "Saran S.",
     initials: "SS",
     role: "Data Platform Engineer",
-    /** Set to a public path such as "/saran.jpg" to show a photo in the hero. Initials are used until then. */
+    /** Set to a public path such as "/saran.jpg" to show a photo in the About section. Initials are used until then. */
     photo: profilePhoto,
     valueStatement: "I build data platforms and automate what slows them down.",
     title: "Data Platform Engineer | AI & Cloud",
@@ -273,6 +278,7 @@ export const portfolio = {
       location: "Chennai, India",
       since: "At Capgemini since April 2023",
       intro: "Building, automating and operating Azure cloud infrastructure and enterprise data platforms.",
+      tools: ["Azure Synapse Analytics", "PySpark", "Delta Lake", "Azure Data Factory", "Terraform", "PowerShell", "KQL"],
       themes: [
         { title: "Data platform engineering", text: "PySpark and Delta Lake pipelines on Azure Synapse across a Bronze, Silver and Gold layout on ADLS Gen2, orchestrated with Data Factory and served through Serverless SQL views." },
         { title: "Ingestion and backfills", text: "Watermark-based incremental ingestion, Delta MERGE and replaceWhere loads, and large historical backfills and restatements promoted from pre-production to production." },
