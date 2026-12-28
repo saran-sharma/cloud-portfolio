@@ -7,8 +7,8 @@ export const BookTeaser = () => (
   <section id="book" className="pf-shell" aria-labelledby="book-teaser-title">
     <div className="pf-book">
       <div className="pf-book-text">
-        <h2 id="book-teaser-title">My main projects, in a pop-up book</h2>
-        <p>Open the cover, turn the pages, and a railway city, a container port and a guarded campus rise from them. Each one shows how a project works.</p>
+        <h2 id="book-teaser-title">My case studies, in a pop-up book</h2>
+        <p>Open the cover, turn the pages, and a railway city, a container port and a guarded campus rise from them. All nine case studies are inside.</p>
         <Link className="pf-button" to="/book">Open the book <ArrowRight size={17} aria-hidden="true" /></Link>
       </div>
       <img src={picture} alt="An open hardcover book on a walnut desk, with a model city, a viaduct and a freight train standing on its pages" width={1200} height={750} loading="lazy" decoding="async" />

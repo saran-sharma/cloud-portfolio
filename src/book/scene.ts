@@ -8,14 +8,16 @@ import { COVER_FACE, HINGE, PAGE, buildBlock, buildCase, buildHeadbands, buildRi
 import { loadBuildings, type Buildings } from "./buildings";
 import { buildMetricsScene } from "./metricsScene";
 import { buildPortScene } from "./portScene";
-import { COVER, SPREADS, bandPrint, blankPage, chapterPage, coverPrint, edgePrint, factPage, frontispiece, spinePrint, titlePage } from "./print";
-import { mix, range, smooth, type BookState } from "./timeline";
+import { COVER, SPREADS, bandPrint, blankPage, chapterPage, contentsPage, coverPrint, edgePrint, factPage, platePage, spinePrint, titlePage } from "./print";
+import { PLATES, SCENES, mix, range, smooth, type BookState } from "./timeline";
 
 /** Where the camera looks from. `span` is the width in world units that must fit beside the text. */
 const views = {
   cover: { x: 2.1, y: 0.3, z: 0.1, span: 8.2, lift: 50, turn: -24 },
   title: { x: 0, y: 0.35, z: 0.15, span: 10.6, lift: 47, turn: 5 },
   spread: { x: 0, y: 1, z: 0.1, span: 10.8, lift: 33, turn: 8 },
+  /** Printed chapters are seen from higher up, so that they are easy to read. */
+  plate: { x: 0, y: 0.35, z: 0.1, span: 10.2, lift: 56, turn: 2 },
 };
 /** The buildings stand towards the back of the pages, which leaves room for the text in front of them. */
 const BUILDINGS_BACK = -0.4;
@@ -108,7 +110,11 @@ export const createBookScene = (canvas: HTMLCanvasElement, textures: BookTexture
   const gold = (alpha: Texture) => new MeshStandardMaterial({ color: "#ecbf6c", metalness: 1, emissive: "#7a4d12", emissiveIntensity: 0.55, roughness: 0.36, map: alpha, transparent: true, alphaTest: 0.02, polygonOffset: true, polygonOffsetFactor: -2, envMapIntensity: 1.9 });
   const edge = edgePrint();
   const binding = buildCase({ map: textures.cloth, normalMap: textures.weave }, spinePrint(), gold);
-  const right = buildBlock(factPage(SPREADS.length - 1), edge);
+  const spreads = [
+    ...SPREADS.map((_, i) => ({ left: chapterPage(i), right: factPage(i) })),
+    ...PLATES.map((_, i) => ({ left: platePage(i * 2), right: platePage(i * 2 + 1) })),
+  ];
+  const right = buildBlock(spreads[spreads.length - 1].right, edge);
   const left = buildBlock(blankPage("left"), edge);
   // The upper half of the pages and the gold print turn with the cover, around the hinge.
   const cover = new Group(); cover.position.y = HINGE;
@@ -117,8 +123,8 @@ export const createBookScene = (canvas: HTMLCanvasElement, textures: BookTexture
   cover.add(left.group, print);
   const bands = buildHeadbands(new MeshStandardMaterial({ map: bandPrint(), roughness: 0.7 }));
   const sheets = [
-    ...Array.from({ length: LOOSE }, (_, i) => buildSheet(blankPage("right"), i === LOOSE - 1 ? frontispiece() : blankPage("left"))),
-    ...SPREADS.map((_, i) => buildSheet(i ? factPage(i - 1) : titlePage(), chapterPage(i))),
+    ...Array.from({ length: LOOSE }, (_, i) => buildSheet(blankPage("right"), i === LOOSE - 1 ? contentsPage() : blankPage("left"))),
+    ...spreads.map(({ left }, i) => buildSheet(i ? spreads[i - 1].right : titlePage(), left)),
   ];
   scene.add(binding.group, right.group, cover, bands, buildRibbon(), ...sheets.map(({ group }) => group));
 
@@ -142,7 +148,7 @@ export const createBookScene = (canvas: HTMLCanvasElement, textures: BookTexture
   const target = new Vector3();
   const place = (state: BookState, pointer: { x: number; y: number }) => {
     const open = smooth(range(state.cover, 0.1, 1));
-    const at = (key: keyof typeof views.cover) => mix(mix(views.cover[key], views.title[key], open), views.spread[key], state.turns[0]);
+    const at = (key: keyof typeof views.cover) => mix(mix(mix(views.cover[key], views.title[key], open), views.spread[key], state.turns[0]), views.plate[key], state.turns[SCENES.length]);
     // Share of the screen width the book may use, and how far its centre sits from the middle of the screen.
     const share = wide ? mix(0.56, 0.68, open) : mix(0.96, 1.02, open);
     const shiftX = wide ? mix(0.2, 0.15, open) : 0;

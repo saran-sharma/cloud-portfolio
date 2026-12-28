@@ -20,7 +20,7 @@ const universe: PageMeta = {
 const book: PageMeta = {
   path: "/book",
   title: "The pop-up book | Saran S.",
-  description: "Three data and cloud projects by Saran S., shown as model cities that rise from the pages of a pop-up book.",
+  description: "Nine data, cloud and AI case studies by Saran S. in one book. Three of them rise from the pages as model cities.",
 };
 
 /** Every public URL, in one place: the router uses it for titles and the build writes one HTML file for each. */

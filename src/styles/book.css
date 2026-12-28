@@ -31,11 +31,19 @@
 .bk-note .bk-button { margin-top: 20px; background: var(--navy); color: var(--paper); }
 .bk-note .bk-button:hover { background: #1f4fc4; }
 
+.bk-chapter { display: block; }
+.bk-chapter + .bk-chapter { margin-top: 18px; padding-top: 18px; border-top: 1px solid rgba(43, 35, 32, .22); }
+.bk-chapter h2 { font-size: 1.5rem; }
+.bk-chapter span { display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; font-size: .9375rem; }
+.bk-chapter:hover h2 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.bk-note :focus-visible { outline-color: #1f4fc4; }
+
 /* "Open the book" lands on the open title page. */
 .is-live #open { scroll-margin-top: -20vh; }
 /* Heights match SCREENS in src/book/timeline.ts. */
 .is-live .bk-title { height: 160vh; height: 160svh; }
 .is-live .bk-scene { height: 330vh; height: 330svh; }
+.is-live .bk-plate { height: 170vh; height: 170svh; }
 .is-live .bk-frame { position: sticky; top: 0; z-index: 3; height: 100vh; height: 100svh; padding-bottom: clamp(16px, 4vh, 40px); display: flex; align-items: flex-end; pointer-events: none; }
 .is-live .bk-note { pointer-events: auto; }
 
@@ -63,6 +71,8 @@
   .bk-cover h1 { font-size: 17vw; }
   .bk-intro { font-size: 1.0625rem; }
   .bk-note { padding: 20px 22px 22px; max-width: none; font-size: 1rem; }
+  .bk-chapter h2 { font-size: 1.3125rem; }
+  .bk-chapter + .bk-chapter { margin-top: 12px; padding-top: 12px; }
   .bk-loading { position: absolute; top: 52px; left: 20px; }
 }
 /* Upright screens, the same limit as in src/book/scene.ts: the book sits between the name and the introduction. */
@@ -79,7 +89,9 @@
   .is-live .bk-actions { margin-top: 10px; }
   .is-live .bk-note { max-width: 15.5rem; padding: 14px 16px 16px; font-size: .9375rem; }
   .is-live .bk-note h2 { font-size: 1.25rem; }
-  .is-live .bk-scene .bk-note p { display: none; }
+  .is-live .bk-scene .bk-note p, .is-live .bk-chapter span { display: none; }
+  .is-live .bk-chapter { display: flex; align-items: center; min-height: 44px; }
+  .is-live .bk-chapter + .bk-chapter { margin-top: 4px; padding-top: 4px; }
   .is-live .bk-note .bk-button { margin-top: 12px; min-height: 44px; padding-inline: 16px; font-size: 1rem; }
 }
 /* Very small phones: the book needs the room. The home page and the case studies say the same thing. */

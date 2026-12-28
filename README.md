@@ -11,7 +11,7 @@ game version of the same work.
 | `/work/<slug>` | One page per case study: problem, my role, architecture, challenges, outcomes |
 | `/universe` | **Saran Universe**, the optional game: a map, districts and missions |
 
-The three lead case studies are also told as a pop-up book at `/book`, linked from the home page. A cloth-bound hardcover opens as you scroll, and realistic buildings rise out of its pages. Three.js draws it live from
+All nine case studies are also told as a pop-up book at `/book`, linked from the home page. A cloth-bound hardcover opens as you scroll, realistic buildings rise out of its pages for the three lead case studies, and the other six are printed chapters. Three.js draws it live from
 [src/book](src/book); the buildings are made with Blender by [tools/buildings](tools/buildings/README.md). It needs WebGL;
 without it, or if the buildings cannot be downloaded, the page shows the pictures in [src/assets/book](src/assets/book).
 

@@ -1,11 +1,15 @@
 import { Component, Suspense, lazy, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowRight, Download } from "lucide-react";
 import { Link } from "react-router-dom";
+import { PLATES } from "@/book/timeline";
 import { portfolio } from "@/data/portfolio";
 import { trackResumeDownload } from "@/lib/analytics";
 import accessStill from "@/assets/book/access.webp";
 import coverStill from "@/assets/book/cover.webp";
 import metricsStill from "@/assets/book/metrics.webp";
+import plateFourStill from "@/assets/book/chapters-4-5.webp";
+import plateSixStill from "@/assets/book/chapters-6-7.webp";
+import plateEightStill from "@/assets/book/chapters-8-9.webp";
 import portStill from "@/assets/book/port.webp";
 import titleStill from "@/assets/book/title.webp";
 import "@/styles/book.css";
@@ -34,6 +38,8 @@ const chapters = [
   { project: project("dataset-onboarding"), picture: portStill },
   { project: project("pim-access-review"), picture: accessStill },
 ];
+
+const plateStills = [plateFourStill, plateSixStill, plateEightStill];
 
 const Book = () => {
   const track = useRef<HTMLDivElement>(null);
@@ -94,6 +100,20 @@ const Book = () => {
                 <h2 id={`${project.slug}-title`}>{project.title}</h2>
                 <p>{project.summary}</p>
                 <Link className="bk-button" to={`/work/${project.slug}`} aria-label={`Read the case study: ${project.title}`}>Read the case study <ArrowRight size={18} aria-hidden="true" /></Link>
+              </div></div>
+            </section>
+          ))}
+
+          {PLATES.map((slugs, i) => (
+            <section key={slugs[0]} className="bk-plate" aria-label={slugs.map((slug) => project(slug).title).join(" and ")}>
+              {still(plateStills[i])}
+              <div className="bk-frame"><div className="bk-note">
+                {slugs.map(project).map(({ slug, title, category }) => (
+                  <Link key={slug} className="bk-chapter" to={`/work/${slug}`}>
+                    <h2>{title}</h2>
+                    <span>{category} <ArrowRight size={16} aria-hidden="true" /></span>
+                  </Link>
+                ))}
               </div></div>
             </section>
           ))}

@@ -7,21 +7,20 @@ import { ACCESS_PARTS, VISITS, vaultOpen } from "@/book/accessScene";
 import { HINGE, PAGE, caseProfile, dip, leafAngle } from "@/book/binding";
 import { METRICS_PARTS } from "@/book/metricsScene";
 import { JOBS, PORT_PARTS } from "@/book/portScene";
-import { SCENES, SCREENS, TOTAL_SCROLL, finishedAt, stateAt, stillAt } from "@/book/timeline";
-import { SPREADS } from "@/book/print";
+import { PLATES, SCENES, SCREENS, TOTAL_SCROLL, finishedAt, stateAt, stillAt } from "@/book/timeline";
+import { CONTENTS, SPREADS } from "@/book/print";
 import { portfolio } from "@/data/portfolio";
 import { findPage } from "@/lib/page-meta";
 import { BookTeaser } from "@/components/sections/BookTeaser";
 import Book from "@/pages/Book";
 
 describe("pop-up book timeline", () => {
-  it("starts closed and ends on the last case study, fully built", () => {
+  it("starts closed and ends on the last printed chapter, with nothing standing", () => {
     const closed = SCENES.map(() => ({ rise: 0, act: 0 }));
-    expect(stateAt(0)).toEqual({ cover: 0, turns: [0, 0, 0], scenes: closed });
+    expect(stateAt(0)).toEqual({ cover: 0, turns: [0, 0, 0, 0, 0, 0], scenes: closed });
     const end = stateAt(TOTAL_SCROLL);
-    expect(end).toMatchObject({ cover: 1, turns: [1, 1, 1] });
-    expect(end.scenes.map(({ rise }) => rise)).toEqual([0, 0, 1]);
-    expect(end.scenes[2].act).toBe(1);
+    expect(end).toMatchObject({ cover: 1, turns: [1, 1, 1, 1, 1, 1] });
+    expect(end.scenes.map(({ rise }) => rise)).toEqual([0, 0, 0]);
   });
 
   it("only turns a page that has nothing standing on it, and never shows two scenes at once", () => {
@@ -32,7 +31,7 @@ describe("pop-up book timeline", () => {
       scenes.forEach(({ rise }, i) => {
         if (rise <= 0.02) return;
         expect(turns[i]).toBeGreaterThan(0.95);
-        if (i + 1 < scenes.length) expect(turns[i + 1]).toBeLessThan(0.02);
+        expect(turns[i + 1]).toBeLessThan(0.02);
       });
     }
   });
@@ -44,13 +43,14 @@ describe("pop-up book timeline", () => {
   it("shows only finished scenes with reduced motion", () => {
     const scenes = new Set<string>();
     for (let scroll = 0; scroll <= TOTAL_SCROLL; scroll += 0.05) scenes.add(JSON.stringify(stillAt(scroll)));
-    expect([...scenes].map((scene) => JSON.parse(scene))).toEqual([stateAt(0), stateAt(1.2), ...SCENES.map((_, i) => stateAt(finishedAt(i)))]);
+    expect([...scenes].map((scene) => JSON.parse(scene))).toEqual([stateAt(0), stateAt(1.2), ...[...SCENES, ...PLATES].map((_, i) => stateAt(finishedAt(i)))]);
   });
 
   it("matches the section heights in the stylesheet", () => {
     const css = readFileSync("src/styles/book.css", "utf8");
     expect(css).toContain(`.is-live .bk-title { height: ${SCREENS.title * 100}vh;`);
     expect(css).toContain(`.is-live .bk-scene { height: ${SCREENS.scene * 100}vh;`);
+    expect(css).toContain(`.is-live .bk-plate { height: ${SCREENS.plate * 100}vh;`);
   });
 });
 
@@ -117,10 +117,19 @@ describe("realistic buildings", () => {
 });
 
 describe("pop-up book page", () => {
+  it("has a chapter for every case study, once, with a link to read it", () => {
+    const slugs = CONTENTS.map(({ slug }) => slug);
+    expect([...slugs].sort()).toEqual(portfolio.projects.map(({ slug }) => slug).sort());
+    const pages = CONTENTS.map(({ page }) => page);
+    expect(new Set(pages).size).toBe(pages.length); expect([...pages].sort((a, b) => a - b)).toEqual(pages);
+    const { container } = render(<MemoryRouter><Book /></MemoryRouter>);
+    expect([...container.querySelectorAll(".bk-note a")].map((link) => link.getAttribute("href"))).toEqual(slugs.map((slug) => `/work/${slug}`));
+  });
+
   it("keeps the content, resume, contact and every case study available without WebGL", () => {
     const { container } = render(<MemoryRouter><Book /></MemoryRouter>);
     expect(container.querySelector("canvas")).toBeNull();
-    expect(container.querySelectorAll(".bk-still")).toHaveLength(5);
+    expect(container.querySelectorAll(".bk-still")).toHaveLength(8);
     expect(screen.getByRole("heading", { level: 1, name: "Saran S." })).toBeInTheDocument();
     for (const link of screen.getAllByRole("link", { name: /resume/i })) expect(link).toHaveAttribute("href", portfolio.profile.resumeUrl);
     expect(screen.getByRole("link", { name: "Contact me" })).toHaveAttribute("href", "/#contact");
