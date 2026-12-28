@@ -86,9 +86,9 @@ describe("Portfolio identity and navigation", () => {
     expect(document.documentElement).toHaveClass("site");
   }, 20000);
 
-  it("orders the page for a recruiter: experience, work, skills, credentials, about, contact", () => {
+  it("orders the page for a recruiter: the book band, experience, work, skills, credentials, about, contact", () => {
     const { container } = render(<App />);
-    expect(Array.from(container.querySelectorAll("main > section")).map((section) => section.id)).toEqual(["top", "experience", "projects", "skills", "certifications", "about", "contact"]);
+    expect(Array.from(container.querySelectorAll("main > section")).map((section) => section.id)).toEqual(["top", "book", "experience", "projects", "skills", "certifications", "about", "contact"]);
   });
 
   it("only shows hero proof that the linked page backs up", () => {

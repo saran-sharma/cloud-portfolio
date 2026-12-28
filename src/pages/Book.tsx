@@ -59,6 +59,7 @@ const Book = () => {
           <header className="bk-bar">
             {live && <p className="bk-loading" role="status">{ready ? "" : "Loading the buildings..."}</p>}
             <nav aria-label="Main">
+              <Link to="/">Home</Link>
               <a href="#all-work">All work</a>
               <a href={p.resumeUrl} download onClick={() => trackResumeDownload("book_header")}>Resume</a>
               <Link to="/#contact">Contact</Link>

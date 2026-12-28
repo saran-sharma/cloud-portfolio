@@ -79,3 +79,5 @@
 }
 
 @media (max-width: 760px) { .bk-loading { position: absolute; top: 56px; left: 20px; } }
+/* Very small phones: the cover needs the room, and the home page has just said the same thing. */
+@media (max-width: 760px) and (max-height: 700px) { .is-live .bk-intro p { display: none; } }

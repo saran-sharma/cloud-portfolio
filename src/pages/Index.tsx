@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { SiteLayout } from "@/components/SiteLayout";
 import { Hero } from "@/components/sections/Hero";
+import { BookTeaser } from "@/components/sections/BookTeaser";
 import { Experience } from "@/components/sections/Experience";
 import { Projects } from "@/components/sections/Projects";
 import { Skills } from "@/components/sections/Skills";
@@ -16,6 +17,7 @@ const Index = () => {
   return (
     <SiteLayout>
       <Hero />
+      <BookTeaser />
       <Experience />
       <Projects />
       <Skills />

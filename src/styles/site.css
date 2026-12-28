@@ -79,6 +79,14 @@ html.site {
 .pf-proof span { display: block; margin-top: 6px; max-width: 17rem; line-height: 1.45; color: hsl(var(--muted-foreground)); }
 .pf-proof a:hover span { color: hsl(var(--foreground)); }
 
+/* The way into the pop-up book, in the book's own colour */
+.pf-book { display: grid; grid-template-columns: 5fr 7fr; align-items: center; margin-top: 44px; border-radius: 8px; overflow: hidden; background: #d98a68; color: #141b33; }
+.pf-book-text { padding: 36px 0 36px 40px; }
+.pf-book-text p { margin-top: 12px; line-height: 1.55; }
+.pf-book .pf-button { margin-top: 22px; background: #141b33; border-color: #141b33; color: #f6efe0; }
+.pf-book .pf-button:hover { background: #1f4fc4; border-color: #1f4fc4; }
+.pf-book img { display: block; width: 118%; max-width: none; height: auto; margin: 16px -7% 16px -11%; }
+
 /* Experience */
 .pf-job { display: grid; grid-template-columns: 4fr 8fr; gap: 56px; margin-top: 32px; }
 .pf-job-head h3 { font-size: 1.375rem; }
@@ -193,6 +201,9 @@ html.site .assistant-dialog { border-radius: 8px !important; }
   .pf-menu-toggle { display: grid; }
   .pf-job, .pf-lead, .pf-credentials, .pf-about, .pf-contact { grid-template-columns: 1fr; gap: 32px; }
   .pf-job { gap: 20px; }
+  .pf-book { grid-template-columns: 1fr; margin-top: 32px; }
+  .pf-book-text { padding: 28px 28px 0; }
+  .pf-book img { width: 124%; margin: 8px -12% 12px; }
   .pf-lead { gap: 24px; }
   .pf-rows a { grid-template-columns: 1fr 18px; gap: 4px 20px; }
   .pf-rows span, .pf-rows em { grid-column: 1; }
@@ -216,6 +227,7 @@ html.site .assistant-dialog { border-radius: 8px !important; }
   .pf-proof a { display: grid; grid-template-columns: 6.6rem 1fr; gap: 14px; align-items: center; padding-block: 12px; border-top: 1px solid hsl(var(--border)); }
   .pf-proof strong { font-size: 1.875rem; }
   .pf-proof span { margin-top: 0; font-size: 1rem; }
+  .pf-book-text { padding: 24px 20px 0; }
   .pf-themes, .pf-skills, .pf-form-row { grid-template-columns: 1fr; gap: 20px; }
   /* Diagrams are tall once stacked, so phones get them on the case study page only. */
   .pf-lead-visual { display: none; }

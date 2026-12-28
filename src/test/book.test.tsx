@@ -9,6 +9,7 @@ import { JOBS, PORT_PARTS } from "@/book/portScene";
 import { SCENES, SCREENS, TOTAL_SCROLL, finishedAt, stateAt, stillAt } from "@/book/timeline";
 import { portfolio } from "@/data/portfolio";
 import { findPage } from "@/lib/page-meta";
+import { BookTeaser } from "@/components/sections/BookTeaser";
 import Book from "@/pages/Book";
 
 describe("pop-up book timeline", () => {
@@ -95,9 +96,15 @@ describe("pop-up book page", () => {
     for (const project of portfolio.projects) expect(container.querySelector(`#all-work a[href="/work/${project.slug}"]`)).not.toBeNull();
   });
 
-  it("is a real URL that search engines are told to skip", () => {
+  it("is a public page of its own, linked from the home page and back", () => {
     const html = readFileSync("index.html", "utf8");
-    expect(renderPage(html, findPage("/book")!)).toContain('<meta name="robots" content="noindex" />');
-    expect(renderPage(html, findPage("/")!)).not.toContain("noindex");
+    const page = renderPage(html, findPage("/book")!);
+    expect(page).toContain("<title>The pop-up book | Saran S.</title>");
+    expect(page).not.toContain("noindex");
+    const { unmount } = render(<MemoryRouter><BookTeaser /></MemoryRouter>);
+    expect(screen.getByRole("link", { name: "Open the book" })).toHaveAttribute("href", "/book");
+    unmount();
+    render(<MemoryRouter><Book /></MemoryRouter>);
+    expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute("href", "/");
   });
 });

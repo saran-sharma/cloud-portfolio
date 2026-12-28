@@ -20,7 +20,6 @@ export const renderPage = (html: string, page: PageMeta) => {
     out = replaceOnce(out, new RegExp(`(<meta ${attr}="${prefix}:title" content=")[^"]*(")`), title);
     out = replaceOnce(out, new RegExp(`(<meta ${attr}="${prefix}:description" content=")[^"]*(")`), description);
   }
-  if (page.noindex) out = out.replace("</title>", "</title>\n    <meta name=\"robots\" content=\"noindex\" />");
   return out;
 };
 
