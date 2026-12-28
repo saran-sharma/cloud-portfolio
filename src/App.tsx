@@ -14,6 +14,9 @@ import NotFound from "./pages/NotFound.tsx";
 // The game is optional, so visitors to the professional pages never download it.
 const CityApp = lazy(() => import("./city/components/CityApp.tsx"));
 
+// A design preview: the portfolio as a pop-up book. Loaded on demand so its 3D library stays out of the main bundle.
+const Book = lazy(() => import("./pages/Book.tsx"));
+
 const queryClient = new QueryClient();
 
 /** The professional page. Game links from before the game had its own URL (/?mission=, /?tour=1) are forwarded. */
@@ -43,6 +46,7 @@ const App = () => (
             <Route path="/" element={<HomeRoute />} />
             <Route path="/work/:slug" element={<CaseStudy />} />
             <Route path="/universe" element={<UniverseRoute />} />
+            <Route path="/book" element={<Suspense fallback={<p className="route-loading" role="status">Opening the book...</p>}><Book /></Suspense>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>

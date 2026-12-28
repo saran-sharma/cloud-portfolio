@@ -20,7 +20,7 @@ const send = (name: string, properties?: Record<string, string | number | boolea
   else run();
 };
 
-export type ResumeSource = "recruiter_hero" | "contact" | "assistant" | "game_hud" | "game_intro" | "game_hq" | "game_dossier" | "game_tour";
+export type ResumeSource = "recruiter_hero" | "contact" | "assistant" | "game_hud" | "game_intro" | "game_hq" | "game_dossier" | "game_tour" | "book_header" | "book_hero" | "book_footer";
 
 export const trackResumeDownload = (source: ResumeSource) => send("resume_download", { source });
 

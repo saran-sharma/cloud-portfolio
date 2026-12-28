@@ -3,7 +3,7 @@ import { portfolio } from "../data/portfolio";
 
 export const SITE_URL = "https://saran-cloud-portfolio.vercel.app";
 
-export type PageMeta = { path: string; title: string; description: string };
+export type PageMeta = { path: string; title: string; description: string; /** Keep out of search results. */ noindex?: boolean };
 
 const home: PageMeta = {
   path: "/",
@@ -17,10 +17,19 @@ const universe: PageMeta = {
   description: "An optional, playable version of the portfolio: a small city map with browser-only engineering missions.",
 };
 
+// A design preview that nothing links to yet. If it becomes the home page, delete this entry.
+const book: PageMeta = {
+  path: "/book",
+  title: "Pop-up book preview | Saran S.",
+  description: "A preview of Saran S.'s portfolio as a paper pop-up book.",
+  noindex: true,
+};
+
 /** Every public URL, in one place: the router uses it for titles and the build writes one HTML file for each. */
 export const pages: PageMeta[] = [
   home,
   universe,
+  book,
   ...portfolio.projects.map((project) => ({
     path: `/work/${project.slug}`,
     title: `${project.title} | Case study by Saran S.`,
