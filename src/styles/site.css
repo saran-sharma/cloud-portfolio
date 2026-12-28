@@ -65,25 +65,43 @@ html.site {
 .pf-menu-toggle { display: none; place-items: center; width: 48px; height: 48px; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 50%; }
 
 /* Hero */
-.pf-hero { position: relative; max-width: 1440px; margin: -80px auto 0; padding-block: 150px 20px; overflow: hidden; }
-.pf-hero-text { position: relative; display: flex; flex-direction: column; align-items: center; width: min(660px, 46%); margin-inline: auto; text-align: center; }
+.pf-hero { position: relative; max-width: 1440px; margin: -80px auto 0; padding-block: 208px 20px; overflow: hidden; }
+.pf-hero-text { position: relative; display: flex; flex-direction: column; align-items: center; width: min(660px, 54%); margin-inline: auto; text-align: center; }
 .pf-hero h1 { font-size: clamp(3rem, 4vw, 3.6rem); line-height: 1.05; letter-spacing: -.025em; }
 .pf-hero h1 span { display: block; }
 .pf-value { margin-top: 20px; font-size: clamp(1.1875rem, 1.8vw, 1.375rem); line-height: 1.45; text-wrap: balance; }
 .pf-hero-job { margin-top: 8px; color: hsl(var(--muted-foreground)); text-wrap: balance; }
 .pf-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin-top: 28px; }
 .pf-actions .pf-link { margin-left: 8px; }
-.pf-miniatures img { position: absolute; height: auto; animation: pf-settle .8s cubic-bezier(.2, .8, .3, 1) backwards; }
-.pf-miniatures .is-tower { width: 7.4%; left: 5%; top: 100px; }
-.pf-miniatures .is-arch { width: 13.5%; left: 13.5%; top: 128px; animation-delay: .06s; }
-.pf-miniatures .is-ship { width: 17%; left: 2.5%; top: 330px; animation-delay: .12s; }
-.pf-miniatures .is-silos { width: 9%; left: 16%; top: 384px; animation-delay: .18s; }
-.pf-miniatures .is-hall { width: 12%; right: 14.5%; top: 104px; animation-delay: .06s; }
-.pf-miniatures .is-brick { width: 5.6%; right: 6%; top: 112px; }
-.pf-miniatures .is-crane { width: 10%; right: 16%; top: 366px; animation-delay: .18s; }
-.pf-miniatures .is-vault { width: 11.5%; right: 3.5%; top: 330px; animation-delay: .12s; }
-@keyframes pf-settle { from { opacity: 0; transform: translateY(26px); } }
-.pf-proof { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; list-style: none; padding: 0; margin-top: 124px; text-align: center; }
+/* Tools circle the title. Moving left and right on one element and up and down on the one inside it, a quarter turn apart, makes an oval. */
+.pf-orbit { --turn: 80s; --n: 14; --rx: min(39.5vw, 568px); --ry: 242px; --back: .74; --book: 86px; position: absolute; left: 50%; top: 366px; }
+.pf-orbit ul { list-style: none; margin: 0; padding: 0; }
+.pf-orbit li { position: absolute; z-index: 1; --at: calc(var(--turn) * var(--i) / var(--n) * -1); animation: pf-orbit-x calc(var(--turn) / 2) cubic-bezier(.364, 0, .636, 1) calc(var(--at) - var(--turn) / 4) infinite alternate, pf-orbit-z calc(var(--turn) / 2) linear var(--at) infinite alternate; }
+.pf-orbit-depth { animation: pf-orbit-y calc(var(--turn) / 2) cubic-bezier(.364, 0, .636, 1) var(--at) infinite alternate; }
+@keyframes pf-orbit-x { from { transform: translateX(calc(var(--rx) * -1)); } to { transform: translateX(var(--rx)); } }
+@keyframes pf-orbit-y { from { transform: translateY(calc(var(--ry) * -1)) scale(var(--back)); } to { transform: translateY(var(--ry)) scale(1); } }
+@keyframes pf-orbit-z { from { z-index: 1; } to { z-index: 20; } }
+.pf-orbit:has(li:hover) :is(li, .pf-orbit-depth), .pf-orbit.is-paused :is(li, .pf-orbit-depth) { animation-play-state: paused; }
+.pf-tool { position: relative; display: flex; flex-direction: column; align-items: center; gap: 9px; width: var(--book); aspect-ratio: 23 / 29; margin: calc(var(--book) * -.63) 0 0 calc(var(--book) * -.5); padding: 11% 8% 0 17%; border-radius: 3px 6px 6px 3px; color: #f6eeda; background: linear-gradient(90deg, rgb(255 255 255 / .16) 0 3%, transparent 5% 8%, rgb(0 0 0 / .3) 10%, transparent 14%), var(--cloth); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .07), 2px 2px 0 -.5px #efe6d0, 4px 4px 0 -1px #d3c7ab, 5px 5px 0 -.5px var(--cloth), 10px 16px 22px -6px rgb(40 34 20 / .38); transition: rotate .25s, translate .25s; }
+.pf-tool > span { display: grid; place-items: center; width: 100%; aspect-ratio: 1; background: #fbf7ec; border-radius: 2px; box-shadow: inset 0 0 0 1px rgb(120 95 50 / .25); }
+.pf-tool img { width: 64%; height: 64%; object-fit: contain; }
+.pf-tool b { font-size: .6875rem; font-weight: 500; line-height: 1.1; text-align: center; text-wrap: balance; }
+.pf-tool { --cloth: #23408f; }
+.pf-orbit li:nth-child(5n + 2) .pf-tool { --cloth: #97402c; }
+.pf-orbit li:nth-child(5n + 3) .pf-tool { --cloth: #27594a; }
+.pf-orbit li:nth-child(5n + 4) .pf-tool { --cloth: #7a5a17; }
+.pf-orbit li:nth-child(5n + 5) .pf-tool { --cloth: #573058; }
+.pf-orbit li:hover .pf-tool { rotate: -4deg; translate: 0 -6px; }
+.pf-orbit-toggle { position: absolute; z-index: 21; left: calc(var(--rx) + 24px); top: calc(var(--ry) + 6px); display: grid; place-items: center; width: 44px; height: 44px; color: hsl(var(--muted-foreground)); background: none; border: 0; border-radius: 50%; }
+.pf-orbit-toggle:hover { color: hsl(var(--foreground)); background: hsl(var(--foreground) / .06); }
+@media (prefers-reduced-motion: reduce) {
+  /* A still circle: every book keeps its own place. The site-wide rule would stack them all in one. */
+  .pf-orbit :is(li, .pf-orbit-depth) { animation-play-state: paused !important; animation-duration: calc(var(--turn) / 2) !important; }
+  .pf-orbit li { animation-delay: calc(var(--at) - var(--turn) / 4), var(--at) !important; }
+  .pf-orbit-depth { animation-delay: var(--at) !important; }
+  .pf-orbit-toggle { display: none; }
+}
+.pf-proof { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; list-style: none; padding: 0; margin-top: 192px; text-align: center; }
 .pf-proof a { display: block; height: 100%; }
 .pf-proof strong { display: block; font-family: var(--serif); font-weight: 400; font-size: 2.5rem; line-height: 1.1; font-variant-numeric: lining-nums tabular-nums; }
 .pf-proof a:hover strong { color: hsl(var(--primary)); }
@@ -234,17 +252,11 @@ html.site .assistant-launcher { background: hsl(var(--card)); border-color: hsl(
 html.site .assistant-dialog { border-radius: 8px !important; }
 
 @media (max-width: 1180px) {
-  /* The miniatures move from the sides to a skyline above the title. */
-  .pf-hero { padding-top: 96px; }
+  /* The circle becomes a flat ring above the title. */
+  .pf-hero { padding-top: 104px; }
+  .pf-orbit { --rx: min(39vw, 400px); --ry: 44px; --back: .62; --book: 84px; position: relative; top: 0; height: 238px; padding-top: 96px; width: 0; }
+  .pf-orbit-toggle { left: calc(50vw - 64px); top: 206px; }
   .pf-proof { margin-top: 64px; }
-  .pf-miniatures { display: flex; align-items: flex-end; justify-content: center; gap: 2.4%; width: min(620px, calc(100% - 40px)); margin: 0 auto 26px; }
-  .pf-hero .pf-miniatures img { position: static; flex-shrink: 1; min-width: 0; }
-  .pf-hero .pf-miniatures :is(.is-ship, .is-silos, .is-crane) { display: none; }
-  .pf-miniatures .is-tower { width: 13%; }
-  .pf-miniatures .is-arch { width: 27%; }
-  .pf-miniatures .is-hall { width: 23%; }
-  .pf-miniatures .is-brick { width: 11%; order: -1; }
-  .pf-miniatures .is-vault { width: 19%; }
   .pf-hero-text { width: min(660px, calc(100% - 40px)); }
   .pf-hero h1 { font-size: clamp(2.6rem, 6.4vw, 3.9rem); }
 }
@@ -272,8 +284,10 @@ html.site .assistant-dialog { border-radius: 8px !important; }
   .pf-nav { height: 72px; }
   .pf-nav-links.is-open { top: 68px; left: 20px; right: 20px; }
   .pf-section { padding-block: 48px; }
-  .pf-hero { margin-top: -72px; padding: 84px 0 8px; }
-  .pf-miniatures { margin-bottom: 18px; }
+  .pf-hero { margin-top: -72px; padding: 80px 0 8px; }
+  .pf-orbit { --turn: 48s; --n: 8; --rx: 38vw; --ry: 32px; --back: .6; --book: 72px; height: 168px; padding-top: 68px; }
+  .pf-orbit li:nth-child(n + 9) { display: none; }
+  .pf-orbit-toggle { left: calc(50vw - 58px); top: 158px; }
   .pf-value { margin-top: 14px; }
   .pf-actions { margin-top: 20px; gap: 10px; }
   .pf-actions .pf-button { flex: 1 1 auto; padding-inline: 14px; }
