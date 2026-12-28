@@ -10,6 +10,11 @@
 .bk-canvas[data-ready] { opacity: 1; }
 
 .bk-bar { position: sticky; top: 0; z-index: 2; height: 76px; margin-bottom: -76px; padding-inline: clamp(20px, 4vw, 64px); display: flex; align-items: center; justify-content: flex-end; gap: 16px; }
+.bk-switch { margin-right: auto; display: flex; align-items: center; }
+.bk-switch button { min-height: 44px; padding: 6px 16px; border: 2px solid var(--ink); font-weight: 800; background: transparent; }
+.bk-switch button + button { border-left: 0; }
+.bk-switch button[aria-pressed="true"] { background: var(--ink); color: var(--cream); }
+.bk-switch span { margin-left: 12px; font-size: 1rem; }
 .bk-bar nav { display: flex; gap: clamp(14px, 2.4vw, 34px); }
 .bk-bar a { display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
 .bk-bar a:hover { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
@@ -58,7 +63,10 @@
   .is-live .bk-intro { max-width: 17rem; font-size: 1.125rem; }
 }
 @media (max-width: 760px) {
-  .bk-bar   .bk-bar { height: 60px; margin-bottom: -60px; }
+  .bk-bar   .bk-bar { height: 60px; margin-bottom: -60px; font-size: 1rem; }
+  .bk-bar nav { gap: 12px; }
+  .bk-switch button { padding-inline: 9px; font-size: .9375rem; }
+  .bk-switch span { position: absolute; top: 58px; }
   .bk-cover { padding-top: 72px; }
   .bk-cover h1 { font-size: 25vw; }
   .bk-intro { font-size: 1.1875rem; }
@@ -72,4 +80,9 @@
   .is-live .bk-note h2 { font-size: 1.25rem; }
   .is-live .bk-metrics .bk-note p { display: none; }
   .is-live .bk-note .bk-button { margin-top: 12px; min-height: 44px; padding-inline: 16px; font-size: 1rem; }
+}
+
+/* The full list is further down the page, so its shortcut gives way to the city switch. */
+@media (max-width: 389px) {
+  .is-live .bk-bar nav a[href="#all-work"] { display: none; }
 }

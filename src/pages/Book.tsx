@@ -1,6 +1,6 @@
 import { Component, Suspense, lazy, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowRight, Download } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { portfolio } from "@/data/portfolio";
 import { trackResumeDownload } from "@/lib/analytics";
 import coverStill from "@/assets/book/cover.webp";
@@ -29,6 +29,14 @@ const metrics = portfolio.projects.find((project) => project.slug === "metrics-p
 const Book = () => {
   const track = useRef<HTMLDivElement>(null);
   const [live, setLive] = useState(hasWebGL);
+  const [params, setParams] = useSearchParams();
+  const city = params.get("city") === "real" ? "real" : "paper";
+  const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
+  const chooseCity = (style: "paper" | "real") => {
+    if (style === city) return;
+    setStatus("loading");
+    setParams(style === "real" ? { city: "real" } : {}, { replace: true, preventScrollReset: true });
+  };
   const fail = useCallback(() => setLive(false), []);
   const p = portfolio.profile;
 
@@ -45,8 +53,15 @@ const Book = () => {
       <a href="#main-content" className="skip-link">Skip to content</a>
       <main id="main-content" tabIndex={-1}>
         <div className={live ? "bk-track is-live" : "bk-track"} ref={track}>
-          {live && <StageBoundary onFail={fail}><Suspense fallback={null}><BookStage track={track} onFail={fail} /></Suspense></StageBoundary>}
+          {live && <StageBoundary onFail={fail}><Suspense fallback={null}><BookStage track={track} city={city} onFail={fail} onCity={setStatus} /></Suspense></StageBoundary>}
           <header className="bk-bar">
+            {live && (
+              <div className="bk-switch" role="group" aria-label="City style">
+                <button type="button" aria-pressed={city === "paper"} onClick={() => chooseCity("paper")}>Paper</button>
+                <button type="button" aria-pressed={city === "real"} onClick={() => chooseCity("real")}>Real</button>
+                <span role="status">{city === "real" && status !== "ready" ? (status === "loading" ? "Loading..." : "Could not load") : ""}</span>
+              </div>
+            )}
             <nav aria-label="Main">
               <a href="#all-work">All work</a>
               <a href={p.resumeUrl} download onClick={() => trackResumeDownload("book_header")}>Resume</a>

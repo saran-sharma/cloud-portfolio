@@ -15,7 +15,7 @@ const materials = new Map<string, MeshLambertMaterial>();
 export const paper = (colour: ColorRepresentation) => {
   const key = String(colour);
   let material = materials.get(key);
-  if (!material) materials.set(key, (material = new MeshLambertMaterial({ color: colour })));
+  if (!material) materials.set(key, (material = new MeshLambertMaterial({ color: colour, toneMapped: false })));
   return material;
 };
 

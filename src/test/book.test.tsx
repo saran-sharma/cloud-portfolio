@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import { renderPage } from "../../build/static-pages";
+import { PARTS } from "@/book/realCity";
 import { SCREENS, TOTAL_SCROLL, stateAt, stillAt } from "@/book/timeline";
 import { portfolio } from "@/data/portfolio";
 import { findPage } from "@/lib/page-meta";
@@ -37,6 +38,26 @@ describe("pop-up book timeline", () => {
     const css = readFileSync("src/styles/book.css", "utf8");
     expect(css).toContain(`.is-live .bk-name { height: ${SCREENS.name * 100}vh;`);
     expect(css).toContain(`.is-live .bk-metrics { height: ${SCREENS.metrics * 100}vh;`);
+  });
+});
+
+describe("realistic city", () => {
+  // A .glb starts with a 20 byte header; the JSON chunk follows and names every part.
+  const file = readFileSync("src/assets/book/city.glb");
+  const model = JSON.parse(file.subarray(20, 20 + file.readUInt32LE(12)).toString("utf8")) as { nodes: { name: string }[] };
+
+  it("contains every part the scene animates", () => {
+    const names = new Set(model.nodes.map((node) => node.name));
+    for (const part of [...Object.keys(PARTS), "container", "wagon"]) expect(names, part).toContain(part);
+  });
+
+  it("finishes building the city exactly when the scroll does", () => {
+    const ends = Object.values(PARTS).map(([start, length]) => start + length);
+    expect(Math.max(...ends)).toBeCloseTo(1);
+  });
+
+  it("stays a small download", () => {
+    expect(file.length).toBeLessThan(3_000_000);
   });
 });
 

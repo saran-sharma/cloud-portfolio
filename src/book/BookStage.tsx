@@ -1,13 +1,21 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { FONT } from "./paper";
-import { createBookScene, type BookScene } from "./scene";
+import { createBookScene, type BookScene, type CityStyle } from "./scene";
 import { stateAt, stillAt } from "./timeline";
 
-type Props = { track: RefObject<HTMLElement>; onFail: () => void };
+type Props = {
+  track: RefObject<HTMLElement>;
+  city: CityStyle;
+  onFail: () => void;
+  /** Called when the chosen city is on screen, or could not be downloaded. */
+  onCity: (result: "ready" | "failed") => void;
+};
 
 /** The sticky canvas. It draws only while something changes, so an idle page costs nothing. */
-const BookStage = ({ track, onFail }: Props) => {
+const BookStage = ({ track, city, onFail, onCity }: Props) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const wantedCity = useRef(city);
+  const applyCity = useRef<() => void>(() => undefined);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -51,6 +59,16 @@ const BookStage = ({ track, onFail }: Props) => {
       await Promise.race([fonts.catch(() => undefined), new Promise((resolve) => setTimeout(resolve, 3000))]);
       if (cancelled) return;
       scene = createBookScene(canvas);
+      applyCity.current = () => {
+        const style = wantedCity.current;
+        scene?.setCity(style).then(() => "ready" as const, () => "failed" as const).then((result) => {
+          if (cancelled || wantedCity.current !== style) return;
+          canvas.dataset.city = result === "ready" ? style : "paper";
+          onCity(result);
+          request();
+        });
+      };
+      applyCity.current();
       tick();
       canvas.dataset.ready = "true";
     };
@@ -71,7 +89,9 @@ const BookStage = ({ track, onFail }: Props) => {
       still.removeEventListener("change", request);
       scene?.dispose();
     };
-  }, [track, onFail]);
+  }, [track, onFail, onCity]);
+
+  useEffect(() => { wantedCity.current = city; applyCity.current(); }, [city]);
 
   return <canvas ref={canvasRef} className="bk-canvas" aria-hidden="true" />;
 };

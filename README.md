@@ -12,7 +12,8 @@ game version of the same work.
 | `/universe` | **Saran Universe**, the optional game: a map, districts and missions |
 
 A design preview, the portfolio as a paper pop-up book, is at `/book`. Nothing links to it and search engines are told
-to skip it. The scene is drawn live with Three.js from shapes in [src/book](src/book), so there are no model files. It
+to skip it. The scene is drawn live with Three.js from shapes in [src/book](src/book). `/book?city=real` swaps in a realistic city,
+downloaded only when chosen and built with Blender from [tools/city](tools/city/README.md). It
 needs WebGL; without it the page shows the pictures in [src/assets/book](src/assets/book).
 
 Older links keep working: `/?mode=recruiter` opens the professional page, and `/?mission=<id>` and `/?tour=1`

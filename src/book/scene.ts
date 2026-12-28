@@ -1,8 +1,9 @@
 import {
-  Color, DirectionalLight, DoubleSide, BackSide, FrontSide, Group, HemisphereLight, Mesh, MeshLambertMaterial, PCFShadowMap,
+  Color, DirectionalLight, NeutralToneMapping, DoubleSide, BackSide, FrontSide, Group, HemisphereLight, Mesh, MeshLambertMaterial, PCFShadowMap,
   PerspectiveCamera, PlaneGeometry, Scene, ShadowMaterial, Shape, Vector3, WebGLRenderer, type Object3D, type Texture,
 } from "three";
 import { FONT, Popup, box, colours as c, cutHoles, letterShapes, paper, polygon, print } from "./paper";
+import type { RealCity } from "./realCity";
 import { range, smooth, type BookState } from "./timeline";
 
 const PAGE = { width: 4.4, depth: 6, top: 0.12 };
@@ -15,7 +16,14 @@ const views = {
   metrics: { x: 0, y: 0.85, z: 0, span: 10.8, lift: 27, turn: 10 },
 };
 
-export type BookScene = { resize: () => void; draw: (state: BookState, pointer: { x: number; y: number }) => void; dispose: () => void };
+export type CityStyle = "paper" | "real";
+
+export type BookScene = {
+  /** Resolves once the chosen city can be drawn. The realistic one is downloaded the first time it is asked for. */
+  setCity: (style: CityStyle) => Promise<void>;
+  resize: () => void; draw: (state: BookState, pointer: { x: number; y: number }) => void;
+  dispose: () => void;
+};
 
 const buildCover = (book: Group) => {
   const backBoard = box(PAGE.width + 0.2, 0.1, PAGE.depth + 0.3, c.blue);
@@ -33,6 +41,7 @@ const buildCover = (book: Group) => {
   const board = box(PAGE.width + 0.2, 0.1, PAGE.depth + 0.3, c.blue);
   board.position.set((PAGE.width + 0.2) / 2, PAGE.top + 0.05, 0);
   const title = new Mesh(new PlaneGeometry(PAGE.width + 0.2, PAGE.depth + 0.3), new MeshLambertMaterial({
+    toneMapped: false,
     map: print(920, 1260, (g) => {
       g.fillStyle = c.cream;
       g.font = `800 176px ${FONT}`;
@@ -59,7 +68,7 @@ const buildCover = (book: Group) => {
   return { cover, block };
 };
 
-const printed = (map: Texture, side: typeof FrontSide | typeof BackSide) => new MeshLambertMaterial({ map, side });
+const printed = (map: Texture, side: typeof FrontSide | typeof BackSide) => new MeshLambertMaterial({ map, side, toneMapped: false });
 
 const buildTurningPage = (book: Group) => {
   const front = print(1100, 1500, (g) => {
@@ -214,7 +223,8 @@ const buildMetrics = (book: Group) => {
       }
     });
   };
-  return { left, right, update };
+  const hide = () => { pieces.forEach((piece) => { piece.pivot.visible = false; }); tray.visible = false; blocks.forEach(({ mesh }) => { mesh.visible = false; }); };
+  return { left, right, update, hide };
 };
 
 export const createBookScene = (canvas: HTMLCanvasElement): BookScene => {
@@ -222,6 +232,9 @@ export const createBookScene = (canvas: HTMLCanvasElement): BookScene => {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   renderer.setClearColor(new Color(0), 0);
+  // Only the realistic city is tone mapped; the paper materials opt out so their colours stay exact.
+  renderer.toneMapping = NeutralToneMapping;
+  renderer.localClippingEnabled = true;
   const scene = new Scene();
   const camera = new PerspectiveCamera(26, 1, 1, 120);
 
@@ -233,7 +246,7 @@ export const createBookScene = (canvas: HTMLCanvasElement): BookScene => {
   Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 7, bottom: -7, near: 1, far: 30 });
   sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.02; sun.shadow.radius = 5;
   scene.add(sun);
-  const desk = new Mesh(new PlaneGeometry(60, 60), new ShadowMaterial({ color: "#3a1c10", opacity: 0.3, side: DoubleSide }));
+  const desk = new Mesh(new PlaneGeometry(60, 60), new ShadowMaterial({ color: "#3a1c10", opacity: 0.3, side: DoubleSide, toneMapped: false }));
   desk.rotation.x = -Math.PI / 2; desk.position.y = -0.1; desk.receiveShadow = true;
   scene.add(desk);
 
@@ -243,6 +256,20 @@ export const createBookScene = (canvas: HTMLCanvasElement): BookScene => {
   const { page, bend } = buildTurningPage(book);
   const name = buildName(page, book);
   const metrics = buildMetrics(book);
+
+  let city: CityStyle = "paper";
+  let real: RealCity | undefined;
+  let loading: Promise<void> | undefined;
+  let disposed = false;
+  const setCity = async (style: CityStyle) => {
+    city = style;
+    if (style === "paper" || real) return;
+    loading ??= import("./realCity")
+      .then(({ loadRealCity }) => loadRealCity(renderer, PAGE.top + 0.008))
+      .then((loaded) => { if (disposed) loaded.dispose(); else { real = loaded; scene.add(loaded.group); } })
+      .catch((error) => { loading = undefined; city = "paper"; throw error; });
+    await loading;
+  };
 
   let wide = true;
   const resize = () => {
@@ -286,12 +313,21 @@ export const createBookScene = (canvas: HTMLCanvasElement): BookScene => {
     metrics.right.visible = state.turn > 0.01;
     metrics.left.visible = state.turn > 0.8;
     metrics.left.rotation.z = (state.turn - 1) * Math.PI;
-    metrics.update(state.city, state.travel);
+    if (city === "real" && real) {
+      metrics.hide();
+      real.group.visible = state.turn >= 0.99;
+      real.update(state.city, state.travel);
+    } else {
+      if (real) real.group.visible = false;
+      metrics.update(state.city, state.travel);
+    }
     place(state, pointer);
     renderer.render(scene, camera);
   };
 
   const dispose = () => {
+    disposed = true;
+    real?.dispose();
     scene.traverse((object) => {
       if (!(object instanceof Mesh)) return;
       object.geometry.dispose();
@@ -300,5 +336,5 @@ export const createBookScene = (canvas: HTMLCanvasElement): BookScene => {
     renderer.dispose();
   };
   resize();
-  return { resize, draw, dispose };
+  return { setCity, resize, draw, dispose };
 };
