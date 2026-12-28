@@ -1,21 +1,18 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { FONT } from "./paper";
-import { createBookScene, type BookScene, type CityStyle } from "./scene";
+import { createBookScene, type BookScene } from "./scene";
 import { stateAt, stillAt } from "./timeline";
 
 type Props = {
   track: RefObject<HTMLElement>;
-  city: CityStyle;
+  /** The scene cannot be shown at all, so the page should use pictures. */
   onFail: () => void;
-  /** Called when the chosen city is on screen, or could not be downloaded. */
-  onCity: (result: "ready" | "failed") => void;
+  onReady: () => void;
 };
 
 /** The sticky canvas. It draws only while something changes, so an idle page costs nothing. */
-const BookStage = ({ track, city, onFail, onCity }: Props) => {
+const BookStage = ({ track, onFail, onReady }: Props) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const wantedCity = useRef(city);
-  const applyCity = useRef<() => void>(() => undefined);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -29,6 +26,8 @@ const BookStage = ({ track, city, onFail, onCity }: Props) => {
     let shown = -1;
     let frame = 0;
     let cancelled = false;
+    /** When the buildings finished downloading; someone who scrolled ahead sees them rise from then. */
+    let arrived = Infinity;
 
     const scrollPosition = () => -trackElement.getBoundingClientRect().top / Math.max(1, canvas.clientHeight);
     const tick = () => {
@@ -40,7 +39,11 @@ const BookStage = ({ track, city, onFail, onCity }: Props) => {
       shown = shown < 0 || Math.abs(wanted - shown) > 2 ? wanted : shown + (wanted - shown) * 0.16;
       if (Math.abs(wanted - shown) < 0.0008) shown = wanted;
       pointer.x += (aim.x - pointer.x) * 0.08; pointer.y += (aim.y - pointer.y) * 0.08;
-      scene.draw(stateAt(shown), pointer);
+      const settled = Math.min(1, Math.max(0, (performance.now() - arrived) / 1400));
+      const state = stateAt(shown);
+      if (settled < 1) state.scenes.forEach((part) => { part.rise = Math.min(part.rise, settled); });
+      scene.draw(state, pointer);
+      if (arrived < Infinity && settled < 1) request();
       if (shown !== wanted || Math.abs(aim.x - pointer.x) + Math.abs(aim.y - pointer.y) > 0.004) request();
     };
     const request = () => { if (!frame) frame = requestAnimationFrame(tick); };
@@ -59,18 +62,14 @@ const BookStage = ({ track, city, onFail, onCity }: Props) => {
       await Promise.race([fonts.catch(() => undefined), new Promise((resolve) => setTimeout(resolve, 3000))]);
       if (cancelled) return;
       scene = createBookScene(canvas);
-      applyCity.current = () => {
-        const style = wantedCity.current;
-        scene?.setCity(style).then(() => "ready" as const, () => "failed" as const).then((result) => {
-          if (cancelled || wantedCity.current !== style) return;
-          canvas.dataset.city = result === "ready" ? style : "paper";
-          onCity(result);
-          request();
-        });
-      };
-      applyCity.current();
       tick();
       canvas.dataset.ready = "true";
+      await scene.ready;
+      if (cancelled) return;
+      arrived = performance.now();
+      canvas.dataset.buildings = "true";
+      onReady();
+      request();
     };
     start().catch(() => { if (!cancelled) onFail(); });
 
@@ -89,9 +88,7 @@ const BookStage = ({ track, city, onFail, onCity }: Props) => {
       still.removeEventListener("change", request);
       scene?.dispose();
     };
-  }, [track, onFail, onCity]);
-
-  useEffect(() => { wantedCity.current = city; applyCity.current(); }, [city]);
+  }, [track, onFail, onReady]);
 
   return <canvas ref={canvasRef} className="bk-canvas" aria-hidden="true" />;
 };

@@ -11,10 +11,10 @@ game version of the same work.
 | `/work/<slug>` | One page per case study: problem, my role, architecture, challenges, outcomes |
 | `/universe` | **Saran Universe**, the optional game: a map, districts and missions |
 
-A design preview, the portfolio as a paper pop-up book, is at `/book`. Nothing links to it and search engines are told
-to skip it. The scene is drawn live with Three.js from shapes in [src/book](src/book). `/book?city=real` swaps in a realistic city,
-downloaded only when chosen and built with Blender from [tools/city](tools/city/README.md). It
-needs WebGL; without it the page shows the pictures in [src/assets/book](src/assets/book).
+A design preview, the portfolio as a pop-up book, is at `/book`. Nothing links to it and search engines are told to skip
+it. Realistic buildings for the three lead case studies rise out of the pages as you scroll. Three.js draws it live from
+[src/book](src/book); the buildings are made with Blender by [tools/buildings](tools/buildings/README.md). It needs WebGL;
+without it, or if the buildings cannot be downloaded, the page shows the pictures in [src/assets/book](src/assets/book).
 
 Older links keep working: `/?mode=recruiter` opens the professional page, and `/?mission=<id>` and `/?tour=1`
 forward to the same place under `/universe`. Both versions read the same content. Moving from the game to the

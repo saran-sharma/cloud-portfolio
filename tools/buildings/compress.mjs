@@ -1,4 +1,4 @@
-// Applies the material tints and compresses the model: node compress.mjs raw.glb city.glb
+// Applies the material tints and compresses the model: node compress.mjs raw.glb buildings.glb
 import { NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
 import { dedup, meshopt, prune, weld } from "@gltf-transform/functions";

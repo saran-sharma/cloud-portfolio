@@ -1,5 +1,5 @@
 import {
-  BoxGeometry, BufferGeometry, CanvasTexture, ExtrudeGeometry, Group, Mesh, MeshLambertMaterial, Path, Shape, ShapePath,
+  BoxGeometry, BufferGeometry, CanvasTexture, ExtrudeGeometry, Group, Mesh, MeshLambertMaterial, Shape, ShapePath,
   SRGBColorSpace, type ColorRepresentation, type Object3D,
 } from "three";
 import { letters } from "./letters";
@@ -28,15 +28,6 @@ export const polygon = (points: [number, number][]) => {
   const shape = new Shape();
   points.forEach(([x, y], i) => (i ? shape.lineTo(x, y) : shape.moveTo(x, y)));
   shape.closePath();
-  return shape;
-};
-
-export const cutHoles = (shape: Shape, holes: [number, number, number, number][]) => {
-  for (const [x, y, w, h] of holes) {
-    const hole = new Path();
-    hole.moveTo(x, y); hole.lineTo(x, y + h); hole.lineTo(x + w, y + h); hole.lineTo(x + w, y); hole.closePath();
-    shape.holes.push(hole);
-  }
   return shape;
 };
 
