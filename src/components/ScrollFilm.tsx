@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
-import { useReducedMotion } from "@/city/hooks/use-reduced-motion";
+import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { gameIntroVideo, shouldPlayIntroVideo } from "@/city/videos";
 import { FILM_FRAME_COUNT, coverRect, filmFrameUrl, frameAt, nearestLoaded, passageProgress } from "@/components/film-frames";
 

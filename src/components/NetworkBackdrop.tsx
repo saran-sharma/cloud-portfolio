@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { useReducedMotion } from "@/city/hooks/use-reduced-motion";
+import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { buildScene, calmFactor, nodeCountFor, type NetScene } from "@/components/network-scene";
 
 const CYAN = "34, 230, 255";

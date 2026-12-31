@@ -14,7 +14,7 @@ import type { Game } from "./engine";
 import { BOARD, PROBLEMS, TOOLS, pointAt, type ProblemId, type ToolId } from "./levels";
 import { isTall, type View } from "./view";
 
-const modelsUrl = new URL("../../assets/city/defense/models.glb", import.meta.url).href;
+const modelsUrl = new URL("../assets/game/models.glb", import.meta.url).href;
 const BELT = 0.94;
 /** Height at which each tool's moving part sits, and where its beam starts. */
 const HEADS: Record<ToolId, [head: number, beam: number]> = { gate: [0.5, 0.67], merge: [0.5, 0.68], spark: [0.52, 0.98], watermark: [0.52, 0.72], monitor: [0.42, 0.94], cicd: [0.42, 0.8] };
@@ -45,7 +45,7 @@ export const createBoard = async ({ canvas, game, rich, calm, cancelled }: Optio
   };
 
   try {
-    const [file] = await Promise.all([new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(modelsUrl), document.fonts?.load("600 60px Oswald").catch(() => undefined)]);
+    const [file] = await Promise.all([new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(modelsUrl), document.fonts?.load("700 60px Supreme").catch(() => undefined)]);
     if (cancelled()) { dispose(); return null; }
     const room = new RoomEnvironment(); const generator = new PMREMGenerator(renderer); const environment = keep(generator.fromScene(room, 0.03)); generator.dispose(); room.dispose();
     scene.environment = environment.texture; scene.environmentIntensity = 0.55;
@@ -122,13 +122,13 @@ export const createBoard = async ({ canvas, game, rich, calm, cancelled }: Optio
       return group;
     };
     const paintGoal = (g: CanvasRenderingContext2D, trust: number, alarm: boolean) => {
-      g.fillStyle = alarm ? "#5a1020" : "#0d1630"; g.fillRect(0, 0, 384, 256); g.fillStyle = "#fff"; g.font = "600 38px Oswald, sans-serif"; g.textAlign = "left"; g.fillText("DASHBOARD", 26, 56);
-      g.fillStyle = trust > 60 ? "#ffc94d" : trust > 30 ? "#ff9a3d" : "#ff5a5a"; g.font = "600 82px Oswald, sans-serif"; g.fillText(`${trust}%`, 26, 142);
-      g.fillStyle = "#a9b8e0"; g.font = "500 28px Oswald, sans-serif"; g.fillText("trusted", 212, 140);
+      g.fillStyle = alarm ? "#5a1020" : "#0d1630"; g.fillRect(0, 0, 384, 256); g.fillStyle = "#fff"; g.font = "700 38px Supreme, DM Sans, sans-serif"; g.textAlign = "left"; g.fillText("DASHBOARD", 26, 56);
+      g.fillStyle = trust > 60 ? "#ffc94d" : trust > 30 ? "#ff9a3d" : "#ff5a5a"; g.font = "700 82px Supreme, DM Sans, sans-serif"; g.fillText(`${trust}%`, 26, 142);
+      g.fillStyle = "#a9b8e0"; g.font = "500 28px Supreme, DM Sans, sans-serif"; g.fillText("trusted", 246, 140);
       for (let i = 0; i < 11; i++) { const height = (26 + ((i * 37) % 42)) * (0.35 + trust / 155); g.fillStyle = i / 11 < trust / 100 ? "#ffc94d" : "#3a4468"; g.fillRect(26 + i * 31, 234 - height, 20, height); }
     };
     const goal = texture(384, 256, (g) => paintGoal(g, game.trust, false)); keep(goal.map); const goalSign = sign(2.1, 1.4, goal.map, "#ffc94d");
-    const source = texture(384, 160, (g) => { g.fillStyle = "#0d1630"; g.fillRect(0, 0, 384, 160); g.fillStyle = "#38d6ff"; g.font = "600 56px Oswald, sans-serif"; g.textAlign = "center"; g.fillText("SOURCES", 192, 74); g.fillStyle = "#a9b8e0"; g.font = "500 30px Oswald, sans-serif"; g.fillText("raw rows in", 192, 122); }); keep(source.map); const sourceSign = sign(1.75, 0.73, source.map, "#38d6ff");
+    const source = texture(384, 160, (g) => { g.fillStyle = "#0d1630"; g.fillRect(0, 0, 384, 160); g.fillStyle = "#38d6ff"; g.font = "700 56px Supreme, DM Sans, sans-serif"; g.textAlign = "center"; g.fillText("SOURCES", 192, 74); g.fillStyle = "#a9b8e0"; g.font = "500 30px Supreme, DM Sans, sans-serif"; g.fillText("raw rows in", 192, 122); }); keep(source.map); const sourceSign = sign(1.75, 0.73, source.map, "#38d6ff");
     // Signs stand behind the belt as the camera sees it.
     const placeSigns = (tall: boolean) => {
       goalSign.position.set(worldX(tall ? endX - 0.5 : endX - 0.35), 1.3, worldZ(endY) + (tall ? (endY > 4.5 ? -1.85 : 1.85) : -1.3)); sourceSign.position.set(worldX(tall ? 0.2 : 0.55), 1.1, worldZ(startY) + (tall ? (startY > 4.5 ? -1.6 : 1.6) : -1.05));

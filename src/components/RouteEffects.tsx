@@ -1,10 +1,10 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { useLocation, useNavigationType } from "react-router-dom";
-import { SITE_URL, findPage, normalizePath } from "@/lib/page-meta";
+import { SITE_URL, findPage } from "@/lib/page-meta";
 
 const setAttribute = (selector: string, name: string, value: string) => document.querySelector(selector)?.setAttribute(name, value);
 
-/** Per-route side effects: portfolio or game theme, page title and description, and scroll position. */
+/** Per-route side effects: page title and description, and scroll position. */
 export const RouteEffects = () => {
   const { pathname, hash, key } = useLocation();
   const navigation = useNavigationType();
@@ -12,7 +12,7 @@ export const RouteEffects = () => {
   const current = useRef({ key, pathname: null as string | null });
 
   useLayoutEffect(() => {
-    document.documentElement.classList.toggle("site", normalizePath(pathname) !== "/universe");
+    document.documentElement.classList.add("site");
     const page = findPage(pathname);
     document.title = page?.title ?? "Page not found | Saran S.";
     if (!page) return;

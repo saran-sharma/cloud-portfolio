@@ -1,15 +1,14 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import App from "@/App";
 import { portfolio } from "@/data/portfolio";
-import { DISTRICTS } from "@/city/data/districts";
-import { MAX_TIER, build, createGame, over, refund, rollBack, sell, stars, startWave, step, upgrade, upgradeCost, type Game } from "@/city/defense/engine";
-import { BOARD, LEVELS, PROBLEMS, TOOLS, getLevel, padsFor, pathLength, pointAt, type Level, type ProblemId, type ToolId } from "@/city/defense/levels";
-import { STORAGE_KEY, initialProgress, parseProgress, progressReducer } from "@/city/state/game-state";
+import { MAX_TIER, build, createGame, over, refund, rollBack, sell, stars, startWave, step, upgrade, upgradeCost, type Game } from "@/game/engine";
+import { BOARD, LEVELS, PROBLEMS, TOOLS, getLevel, padsFor, pathLength, pointAt, type Level, type ProblemId, type ToolId } from "@/game/levels";
+import { STORAGE_KEY, loadStars, saveStars } from "@/game/progress";
 
 const run = (game: Game, seconds: number) => { for (let t = 0; t < seconds && !over(game); t += 1 / 30) step(game, 1 / 30); };
 /** A level with a single wave, for looking at one rule at a time. */
-const lab = (kind: ProblemId, count = 1): Level => ({ ...getLevel("headquarters"), credits: 5000, toughness: 1, waves: [[[kind, count, 1]], [["null", 1, 1]]] });
+const lab = (kind: ProblemId, count = 1): Level => ({ ...getLevel("month-end"), credits: 5000, toughness: 1, waves: [[[kind, count, 1]], [["null", 1, 1]]] });
 /** Plays a whole level: builds the list of tools in order, then upgrades the cheapest. */
 const play = (level: Level, plan: ToolId[]) => {
   const game = createGame(level); const order = game.pads.map((_, i) => i).sort((a, b) => Math.abs(game.pads[a][0] - 6) - Math.abs(game.pads[b][0] - 6)); let next = 0;
@@ -21,17 +20,16 @@ const play = (level: Level, plan: ToolId[]) => {
   return game;
 };
 const PLANS: Record<string, ToolId[]> = {
-  "data-docks": ["gate", "gate", "merge", "merge", "gate"],
-  "cloud-heights": ["gate", "merge", "spark", "spark", "gate", "merge"],
-  "automation-works": ["watermark", "gate", "merge", "spark", "cicd", "watermark", "gate", "merge"],
-  "neon-ai-labs": ["gate", "monitor", "merge", "spark", "watermark", "monitor", "gate"],
-  "operations-hq": ["gate", "monitor", "merge", "spark", "watermark", "monitor", "cicd", "gate", "spark"],
-  headquarters: ["gate", "monitor", "merge", "spark", "watermark", "monitor", "cicd", "gate", "spark"],
+  "intake": ["gate", "gate", "merge", "merge", "gate"],
+  "platform": ["gate", "merge", "spark", "spark", "gate", "merge"],
+  "devops": ["watermark", "gate", "merge", "spark", "cicd", "watermark", "gate", "merge"],
+  "incidents": ["gate", "monitor", "merge", "spark", "watermark", "monitor", "gate"],
+  "cost": ["gate", "monitor", "merge", "spark", "watermark", "monitor", "cicd", "gate", "spark"],
+  "month-end": ["gate", "monitor", "merge", "spark", "watermark", "monitor", "cicd", "gate", "spark"],
 };
 
 describe("levels", () => {
-  it("has one level for every district, each with a real case study", () => {
-    expect(LEVELS.map(({ id }) => id)).toEqual(DISTRICTS.map(({ id }) => id));
+  it("links every level to a real case study", () => {
     for (const level of LEVELS) expect(portfolio.projects.some(({ id }) => id === level.project)).toBe(true);
   });
 
@@ -59,7 +57,7 @@ describe("levels", () => {
 
 describe("rules", () => {
   it("charges for building and upgrading, and gives part of it back", () => {
-    const game = createGame(getLevel("data-docks"));
+    const game = createGame(getLevel("intake"));
     expect(build(game, 0, "spark")).toBe(false); // not part of this level
     expect(build(game, 0, "gate")).toBe(true); expect(game.credits).toBe(140);
     expect(build(game, 0, "gate")).toBe(false); // taken
@@ -100,7 +98,7 @@ describe("rules", () => {
   });
 
   it("gives the same result whatever the frame rate", () => {
-    const results = [1 / 60, 1 / 30].map((dt) => { const game = createGame(getLevel("data-docks")); build(game, 3, "gate"); build(game, 4, "gate"); startWave(game); for (let t = 0; t < 40; t += dt) step(game, dt); return [game.fixed, game.trust]; });
+    const results = [1 / 60, 1 / 30].map((dt) => { const game = createGame(getLevel("intake")); build(game, 3, "gate"); build(game, 4, "gate"); startWave(game); for (let t = 0; t < 40; t += dt) step(game, dt); return [game.fixed, game.trust]; });
     expect(results[0]).toEqual(results[1]);
   });
 
@@ -110,25 +108,29 @@ describe("rules", () => {
 });
 
 describe("saved stars", () => {
-  it("keeps the best result and ignores damaged values", () => {
-    const two = progressReducer(initialProgress, { type: "defend", id: "data-docks", stars: 2 });
-    expect(progressReducer(two, { type: "defend", id: "data-docks", stars: 1 }).defense).toEqual({ "data-docks": 2 });
-    expect(progressReducer(two, { type: "defend", id: "data-docks", stars: 3 }).defense).toEqual({ "data-docks": 3 });
-    expect(parseProgress(JSON.stringify({ version: 1, defense: { "data-docks": 3, "cloud-heights": 9, nowhere: 2 } }), []).defense).toEqual({ "data-docks": 3 });
-    expect(parseProgress(JSON.stringify({ version: 1 }), []).defense).toEqual({});
+  beforeEach(() => window.localStorage.clear());
+
+  it("keeps the best result", () => {
+    saveStars("intake", 2); saveStars("intake", 1); expect(loadStars()).toEqual({ intake: 2 });
+    saveStars("intake", 3); saveStars("cost", 1); expect(loadStars()).toEqual({ intake: 3, cost: 1 });
+  });
+
+  it.each(["not json", "null", "[]", JSON.stringify({ intake: 9, nowhere: 2 })])("starts again from damaged storage: %s", (value) => {
+    window.localStorage.setItem(STORAGE_KEY, value); expect(loadStars()).toEqual({});
   });
 });
 
 describe("the game screen", () => {
   beforeEach(() => {
+    vi.stubGlobal("IntersectionObserver", class { observe() {} unobserve() {} disconnect() {} });
     window.localStorage.clear(); window.scrollTo = () => undefined;
     // jsdom has no layout, so there is nothing to observe.
     window.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} };
   });
 
   it("opens a level from its link, explains it, and lets the visitor build with the keyboard or mouse", async () => {
-    window.history.replaceState(null, "", "/universe?play=data-docks"); render(<App />);
-    expect(await screen.findByRole("heading", { level: 1, name: "Data Docks" })).toBeInTheDocument();
+    window.history.replaceState(null, "", "/universe?play=intake"); render(<App />);
+    expect(await screen.findByRole("heading", { level: 1, name: "Getting data in" })).toBeInTheDocument();
     expect(screen.getByText("Best tool: Quality gate.", { exact: false })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Play" }));
     const place = await screen.findByRole("button", { name: "Place 1: empty" });
@@ -139,17 +141,32 @@ describe("the game screen", () => {
     expect(await screen.findByRole("button", { name: "Place 1: Quality gate, tier 2" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Start wave 1" }));
     await waitFor(() => expect(screen.getByText("1 of 5")).toBeInTheDocument());
-    expect(window.location.search).toBe("?play=data-docks");
+    expect(window.location.search).toBe("?play=intake");
   });
 
-  it("says what every district stands for on the way in, with the stars earned", async () => {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...initialProgress, introSeen: true, defense: { "data-docks": 3 } }));
+  it("lists every level with its stars, and nothing of the earlier game", async () => {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ intake: 3 }));
     window.history.replaceState(null, "", "/universe"); render(<App />);
-    fireEvent.click(await screen.findByRole("button", { name: /Enter Saran Universe/ }));
-    const picker = (await screen.findByRole("heading", { name: "Pipeline Defense" })).closest("section")!;
-    for (const { topic } of LEVELS) expect(within(picker).getByText(topic)).toBeInTheDocument();
-    expect(within(picker).getByRole("img", { name: "3 of 3 stars" })).toBeInTheDocument();
-    fireEvent.click(within(picker).getByRole("button", { name: "Continue: Cloud Heights" }));
-    expect(await screen.findByRole("heading", { level: 1, name: "Cloud Heights" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Pipeline Defense" })).toBeInTheDocument();
+    const list = screen.getByRole("list", { name: "Levels" });
+    for (const { title } of LEVELS) expect(within(list).getByRole("link", { name: title })).toBeInTheDocument();
+    expect(within(list).getByRole("img", { name: "3 of 3 stars" })).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/\bdistricts?\b|\bmissions?\b|Saran Universe|\bXP\b|Recruiter Mode/);
+    fireEvent.click(screen.getByRole("link", { name: "Continue: Azure platform" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Azure platform" })).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole("link", { name: "All levels" })[0]);
+    expect(await screen.findByRole("heading", { level: 1, name: "Pipeline Defense" })).toBeInTheDocument();
+  });
+
+  it.each(["/?mission=pipeline", "/?tour=1", "/universe?mission=platform-day", "/universe?play=nowhere"])("opens the levels from the old link %s", async (url) => {
+    window.history.replaceState(null, "", url); render(<App />);
+    expect(await screen.findByRole("heading", { level: 1, name: "Pipeline Defense" })).toBeInTheDocument();
+    expect(window.location.pathname).toBe("/universe");
+  });
+
+  it.each(["/?mode=recruiter&mission=pipeline", "/universe?mode=recruiter"])("still opens the portfolio from %s", async (url) => {
+    window.history.replaceState(null, "", url); render(<App />);
+    expect(await screen.findByRole("form", { name: "Contact Saran" })).toBeInTheDocument();
+    expect(window.location.pathname).toBe("/");
   });
 });

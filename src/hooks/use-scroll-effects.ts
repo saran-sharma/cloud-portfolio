@@ -1,5 +1,5 @@
 import { useEffect, type RefObject } from "react";
-import { useReducedMotion } from "@/city/hooks/use-reduced-motion";
+import { useReducedMotion } from "@/hooks/use-reduced-motion";
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
