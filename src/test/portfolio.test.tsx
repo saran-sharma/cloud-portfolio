@@ -72,7 +72,7 @@ describe("Portfolio identity and navigation", () => {
     expect(download).toHaveAttribute("download");
   }, 20000);
 
-  it("supports menu dismissal and always uses the single light professional theme", async () => {
+  it("supports menu dismissal and always uses the single professional theme", async () => {
     window.localStorage.setItem("theme", "dark");
     render(<App />);
     await screen.findByRole("button", { name: "SaranAI" }, { timeout: 10000 });
@@ -86,17 +86,17 @@ describe("Portfolio identity and navigation", () => {
     expect(document.documentElement).toHaveClass("site");
   }, 20000);
 
-  it("orders the page for a recruiter: work first, then the book, experience, about, skills, credentials, contact", () => {
+  it("orders the page for a recruiter: work first, then the book, experience, skills, about, credentials, contact", () => {
     const { container } = render(<App />);
-    expect(Array.from(container.querySelectorAll("main > section")).map((section) => section.id)).toEqual(["top", "projects", "book", "experience", "about", "skills", "certifications", "contact"]);
+    expect(Array.from(container.querySelectorAll("main > section")).map((section) => section.id)).toEqual(["top", "projects", "book", "experience", "skills", "about", "certifications", "contact"]);
   });
 
   it("only shows hero proof that the linked page backs up", () => {
     const outcomes = portfolio.projects.flatMap((project) => (project.outcomes ?? []).map((text) => ({ path: `/work/${project.slug}`, text })));
     for (const item of portfolio.proof) {
-      if (item.to === "/#certifications") expect(Number(item.value)).toBe(portfolio.certifications.length);
-      else expect(outcomes.some((outcome) => outcome.path === item.to && outcome.text.includes(item.value))).toBe(true);
+      expect(outcomes.some((outcome) => outcome.path === item.to && outcome.text.includes(item.value))).toBe(true);
     }
+    expect(portfolio.proof.map((item) => item.stage).sort()).toEqual(["bronze", "gold", "silver"]);
   });
 
   it("preserves the unknown-route recovery page", () => {
@@ -142,10 +142,10 @@ describe("Public case studies", () => {
     render(<App />);
     for (const project of portfolio.projects.filter(({ tier }) => tier === "lead")) expect(screen.getByRole("heading", { name: project.title })).toBeVisible();
     const skills = within(document.getElementById("skills") as HTMLElement);
-    expect(skills.getAllByRole("link")).toHaveLength(portfolio.skills.length);
+    expect(skills.getAllByRole("link", { hidden: true })).toHaveLength(portfolio.skills.length);
     for (const group of portfolio.skills) {
       const project = portfolio.projects.find(({ id }) => id === group.projectId);
-      expect(skills.getAllByRole("link", { name: project?.title })[0]).toHaveAttribute("href", `/work/${project?.slug}`);
+      expect(skills.getAllByRole("link", { name: `Related work: ${project?.title}`, hidden: true })[0]).toHaveAttribute("href", `/work/${project?.slug}`);
     }
   });
 

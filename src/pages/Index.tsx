@@ -20,8 +20,8 @@ const Index = () => {
       <Projects />
       <BookTeaser />
       <Experience />
-      <About />
       <Skills />
+      <About />
       <Certifications />
       <Contact />
     </SiteLayout>

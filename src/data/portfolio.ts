@@ -223,7 +223,7 @@ export const projects: Project[] = [
   },
 ];
 
-type Proof = { value: string; label: string; check: string; source: string; to: string };
+type Proof = { value: string; label: string; stage: "bronze" | "silver" | "gold"; to: string };
 
 const profilePhoto: string | undefined = "/saran.webp";
 
@@ -242,12 +242,11 @@ export const portfolio = {
     github: "https://github.com/saran-sharma",
     resumeUrl: "/resume.pdf",
   },
-  /** The figures under the hero. Every value is repeated, with its context, in the page it links to. */
+  /** The figures in the hero, by pipeline stage. Every value is repeated, with its context, in the case study at `to`. */
   proof: [
-    { value: "3,499", label: "date and metric pairs reconciled", check: "Matched to the accepted Power BI dashboard, December 2025 to September 2026", source: "Metrics platform", to: "/work/metrics-platform" },
-    { value: "964,111", label: "rows validated again", check: "Validation re-run successfully after the data quality fixes", source: "Metrics platform", to: "/work/metrics-platform" },
-    { value: "81,131", label: "missing pipeline-run observations recovered", check: "Historical backfill across the gap days", source: "Metrics platform", to: "/work/metrics-platform" },
-    { value: "5", label: "professional certifications", check: "Issued by Microsoft, Databricks and Anthropic", source: "Credentials", to: "/#certifications" },
+    { value: "3,499", label: "date and metric pairs reconciled to the accepted dashboard", stage: "gold", to: "/work/metrics-platform" },
+    { value: "964,111", label: "rows validated after data quality fixes", stage: "silver", to: "/work/metrics-platform" },
+    { value: "81,131", label: "missing pipeline-run observations recovered", stage: "bronze", to: "/work/metrics-platform" },
   ] as Proof[],
   about: {
     paragraphs: [

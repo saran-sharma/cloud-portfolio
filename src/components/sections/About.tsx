@@ -20,10 +20,6 @@ export const About = () => {
           </div>
         </div>
       </div>
-      <h3 className="sr-only">How I work</h3>
-      <dl className="pf-principles">
-        {portfolio.about.principles.map((principle) => <div key={principle.title}><dt>{principle.title}</dt><dd>{principle.text}</dd></div>)}
-      </dl>
     </section>
   );
 };

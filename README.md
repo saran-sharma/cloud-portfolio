@@ -7,7 +7,7 @@ game version of the same work.
 
 | URL | What it is |
 | --- | --- |
-| `/` | The professional page: sourced numbers, case studies, experience, about, skills, credentials, contact |
+| `/` | The professional page: the metrics pipeline, case studies, experience, skills, about, credentials, contact |
 | `/work/<slug>` | One page per case study: problem, my role, architecture, challenges, outcomes |
 | `/universe` | **Saran Universe**, the optional game: a map, districts and missions |
 
@@ -74,10 +74,11 @@ phone.
 
 ## The look
 
-**Professional pages:** cool grey-blue, near-black text and one cobalt accent, which fills the contact band.
+**Professional pages:** deep navy, light text and one gold accent, which fills the contact band.
 Everything is set in Supreme, a free font loaded from [Fontshare](https://www.fontshare.com/fonts/supreme), with DM Sans as the fallback.
-The figures under the hero sit next to where they come from, and each skill group links to related work.
-The tool blocks in the hero are the only moving part. Styles are in [site.css](src/styles/site.css), scoped to `html.site`.
+The hero is a moving picture of the metrics platform ([Pipeline.tsx](src/components/Pipeline.tsx)): rows pass through Bronze, Silver and Gold,
+with the real figure for each stage underneath. The rows are drawn by code and are not live data. The other moving part is
+the tool blocks beside the skills. Both can be paused, and both hold still with reduced motion. Styles are in [site.css](src/styles/site.css), scoped to `html.site`.
 The About photo is `public/saran.webp` (4:5). To change it, replace the file, or point `profilePhoto` in `portfolio.ts` to another one.
 
 **Saran Universe:** deep navy sky, sunset magenta and orange, electric cyan, Oswald headlines. Styles are in

@@ -2,13 +2,13 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import layout from "@/assets/blocks/blocks.json";
-import { Hero } from "@/components/sections/Hero";
+import { Skills } from "@/components/sections/Skills";
 import { portfolio } from "@/data/portfolio";
 import { heroTools } from "@/data/tools";
 
-const show = async () => { render(<MemoryRouter><Hero /></MemoryRouter>); await act(async () => {}); };
+const show = async () => { render(<MemoryRouter><Skills /></MemoryRouter>); await act(async () => {}); };
 
-describe("home page hero", () => {
+describe("tool blocks", () => {
   it("shows only tools the site already names, each on its own block", () => {
     const known = new Set([
       ...portfolio.skills.flatMap(({ items }) => items), ...portfolio.projects.flatMap(({ tools }) => tools), ...portfolio.certifications.map(({ name }) => name),
