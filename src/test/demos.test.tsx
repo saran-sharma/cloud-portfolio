@@ -5,8 +5,13 @@ import { portfolio } from "@/data/portfolio";
 import { Demo } from "@/demos/Demo";
 import { DEMOS } from "@/demos/demos";
 import { ANSWERS, RULEBOOK, VISITORS } from "@/demos/desk";
+import * as bill from "@/demos/bill";
+import * as floor from "@/demos/floor";
 import * as loader from "@/demos/loader";
+import * as relay from "@/demos/relay";
+import * as retire from "@/demos/retire";
 import * as stream from "@/demos/stream";
+import * as trace from "@/demos/trace";
 
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }));
 const said = () => screen.getByRole("status").textContent;
@@ -14,8 +19,14 @@ const solved = (slug: string) => screen.queryByText(DEMOS[slug].lesson) !== null
 const open = (slug: string) => render(<Demo slug={slug} />);
 afterEach(() => vi.useRealTimers());
 
+const seeded = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+/** Runs a game to its end. `act` is called every `pace` seconds, like a visitor who needs that long for a move. */
+const run = <T extends { done: boolean }>(game: T, step: (game: T, dt: number) => void, pace: number, act: (game: T) => void) => {
+  let next = pace; for (let i = 0; i < 60 * 300 && !game.done; i++) { step(game, 1 / 60); next -= 1 / 60; if (next <= 0) { next = pace; act(game); } } expect(game.done).toBe(true); return game;
+};
+const SEEDS = [11, 222, 3333, 44444];
+
 describe("the rules of the pipeline game", () => {
-  const seeded = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   /** Plays a whole game. `pace` is the seconds between two catches, and `rules` whether credits are spent. */
   const play = (pace: number, rules: boolean, seed: number) => {
     const game = stream.createStream(); const random = seeded(seed); let next = pace;
@@ -61,6 +72,72 @@ describe("the requests at the access desk", () => {
   });
 });
 
+describe("the rules of the cost game", () => {
+  const play = (seed: number, pace: number) => { const random = seeded(seed); return run(bill.createBill(random), (game, dt) => bill.step(game, dt, random), pace, (game) => { const i = game.resources.findIndex(({ cable, team }) => cable !== team); if (i >= 0) bill.connect(game, i, game.resources[i].team); }); };
+  it("is won by keeping up with the changes and lost by being slow", () => {
+    for (const seed of SEEDS) { expect(bill.share(play(seed, 2))).toBeGreaterThanOrEqual(bill.PASS); expect(bill.share(play(seed, Infinity))).toBe(0); expect(bill.share(play(seed, 7))).toBeLessThan(bill.PASS); }
+  });
+  it("is lost by wiring once and never looking again", () => {
+    for (const seed of SEEDS) { const random = seeded(seed); const game = bill.createBill(random); game.resources.forEach(({ team }, i) => bill.connect(game, i, team)); expect(bill.share(run(game, (one, dt) => bill.step(one, dt, random), Infinity, () => {}))).toBeLessThan(bill.PASS); }
+  });
+  it("sends every credit somewhere, and the bill doesn't depend on the wiring", () => {
+    const [good, bad] = [play(11, 1), play(11, Infinity)]; expect(good.total).toBe(bad.total); expect(good.owned + good.unowned + good.wrong).toBe(good.total);
+  });
+});
+
+describe("the rules of the incident game", () => {
+  /** Checks from the dashboard backwards, and fixes the first service with nothing unusual before it. */
+  const search = (game: trace.Trace) => {
+    let at = 7; for (;;) {
+      const before = trace.LINKS.filter(([, to]) => to === at).map(([from]) => from); const unknown = before.find((one) => !game.known.includes(one)); if (unknown !== undefined) { trace.ask(game, unknown); return; }
+      const bad = before.find((one) => trace.unusual(game, one)); if (bad === undefined) { trace.fix(game, at); return; } at = bad;
+    }
+  };
+  it("is won by following the evidence, and lost by trusting the assistant or by waiting", () => {
+    expect(run(trace.createTrace(), trace.step, 1, search).fixed).toBe(trace.INCIDENTS.length);
+    expect(run(trace.createTrace(), trace.step, 1, (game) => { trace.fix(game, trace.incident(game).ai); }).fixed).toBeLessThan(trace.PASS);
+    expect(run(trace.createTrace(), trace.step, Infinity, () => {}).fixed).toBe(0);
+  });
+  it("never lets a coincidence look like the cause", () => {
+    trace.INCIDENTS.forEach(({ also }, index) => { if (also === undefined) return; const game = { ...trace.createTrace(), index }; const after = trace.LINKS.find(([from]) => from === also)![1]; expect(trace.unusual(game, also)).toBe(true); expect(after === trace.INCIDENTS[index].cause || trace.unusual(game, after)).toBe(false); });
+  });
+});
+
+describe("the rules of the storage game", () => {
+  const tidy = (patient: boolean) => (game: retire.Retire) => { const idle = retire.visible(game).find(({ moved, reading, stuck }) => !moved && !reading && !stuck); if (idle) retire.move(game, idle); else if (retire.visible(game).every(({ moved }) => moved) && (!patient || game.day > retire.SEEN)) retire.retire(game); };
+  it("is won by waiting for the rare users, and lost by retiring too soon or not at all", () => {
+    const won = run(retire.createRetire(), retire.step, 0.8, tidy(true)); expect(won.broken).toBe(0); expect(won.clean).toBe(3);
+    expect(run(retire.createRetire(), retire.step, 0.8, tidy(false)).broken).toBeGreaterThan(retire.PASS); expect(run(retire.createRetire(), retire.step, Infinity, () => {}).broken).toBe(15);
+  });
+  it("breaks a user that is switched during a read, and shows everyone in time", () => {
+    const game = retire.createRetire(); while (!retire.visible(game).length) retire.step(game, 1 / 60); expect(retire.move(game, retire.visible(game)[0])).toBe(false); expect(game.broken).toBe(1);
+    for (const plan of retire.ACCOUNTS) for (const [name, first] of plan) expect(first, name).toBeLessThan(retire.SEEN);
+  });
+});
+
+describe("the rules of the request game", () => {
+  it("is won by the right doors only", () => {
+    for (const seed of SEEDS) {
+      const play = (act: (game: relay.Relay) => void) => { const random = seeded(seed); return run(relay.createRelay(random), (game, dt) => relay.step(game, dt, random), 0.5, act).handled; };
+      expect(play((game) => relay.steer(game, game.doors.findIndex(({ right }) => right)))).toBe(relay.REQUESTS.length); expect(play(() => {})).toBeLessThan(relay.PASS); expect(play((game) => relay.steer(game, game.doors.findIndex(({ right }) => !right)))).toBe(0);
+    }
+  });
+  it("has one right door in every gate, and refuses what isn't reading", () => {
+    for (const { ask, door, wrong } of relay.REQUESTS) { expect(new Set([door, ...wrong]).size, ask).toBe(3); expect(door === relay.REFUSE, ask).toBe(!/^(Show|Find)/.test(ask)); }
+  });
+});
+
+describe("the rules of the platform game", () => {
+  const play = (pace: number, wrong = false) => run(floor.createFloor(), floor.step, pace, (game) => { const load = game.loads.filter(({ at, jobs }) => at === null && !floor.busy(game, jobs[0])).sort((a, b) => a.left - b.left)[0]; if (load) floor.send(game, load, wrong ? (load.jobs[0] + 1) % 5 : load.jobs[0]); });
+  it("is won at a calm pace, and lost by waiting or guessing", () => {
+    expect(play(1.6).delivered).toBeGreaterThanOrEqual(floor.PASS); expect(play(Infinity).delivered).toBe(0); expect(play(1.6, true).delivered).toBe(0); expect(play(5).delivered).toBeLessThan(floor.PASS);
+  });
+  it("counts every load once and takes one at a time", () => {
+    const game = play(2.4); expect(game.delivered + game.late).toBe(floor.TOTAL); const fresh = floor.createFloor(); while (fresh.loads.length < 2) floor.step(fresh, 1 / 60);
+    expect(floor.send(fresh, fresh.loads[0], 0)).toBe(true); expect(floor.send(fresh, fresh.loads[1], 0)).toBe(false);
+  });
+});
+
 describe("the demos", () => {
   it("exist for every case study except GymFlow AI, which needs a recording of the app", () => {
     expect(portfolio.projects.map(({ slug }) => slug).filter((slug) => !DEMOS[slug])).toEqual(["gymflow-ai"]);
@@ -83,45 +160,8 @@ describe("the demos", () => {
   });
 
   it("start with a cover, and nothing moves until Play", () => {
-    for (const slug of ["metrics-platform", "dataset-onboarding"]) { const { unmount } = open(slug); expect(screen.getByRole("button", { name: "Play" })).toBeInTheDocument(); unmount(); }
+    for (const slug of Object.keys(DEMOS)) { const { unmount } = open(slug); expect(screen.getByRole("button", { name: "Play" })).toBeInTheDocument(); unmount(); }
   });
-
-  it("cost: explains the gap without changing the total", () => {
-    open("operational-health-cost");
-    click(/^Shared compute/); click(/^Spark pool B/); click("Ingestion team"); expect(solved("operational-health-cost")).toBe(false);
-    expect(screen.getByText("17 credits")).toBeInTheDocument(); click("Reporting team");
-    expect(screen.getByText("0 credits")).toBeInTheDocument(); expect(screen.getByText("100 credits")).toBeInTheDocument(); expect(solved("operational-health-cost")).toBe(true);
-  });
-
-  it("incident: needs the evidence before the right answer can be approved", () => {
-    open("incident-intelligence");
-    click("Approve"); expect(solved("incident-intelligence")).toBe(false); click("Reject");
-    click(/403 permission denied/); expect(said()).toMatch(/symptom/); click(/Storage role removed/);
-    click("Reject"); expect(solved("incident-intelligence")).toBe(false); click("Approve"); expect(solved("incident-intelligence")).toBe(true);
-  });
-
-  it("storage: breaks what was not switched, found or not", () => {
-    open("storage-modernization");
-    click("Move the account"); expect(said()).toMatch(/5 things stopped working: something you hadn't found/);
-    for (const place of ["Data Factory", "Synapse", "Databricks"]) click(`Search ${place}`);
-    for (const user of [/^Daily copy/, /^Finance/, /^Month-end/, /^Feature/]) click(user);
-    click("Move the account"); expect(said()).toMatch(/1 thing stopped/); expect(solved("storage-modernization")).toBe(false);
-    click("Search Access logs"); click(/^A script/); click("Move the account"); expect(solved("storage-modernization")).toBe(true);
-  });
-
-  it("assistant: finishes once all three results have been seen", async () => {
-    open("copilot-mcp-integration"); const send = async (text: string) => { click("Send the request"); await screen.findByText(text, undefined, { timeout: 4000 }); };
-    await send("Stopped at sign-in."); click("Signed in"); await send("Answered."); expect(solved("copilot-mcp-integration")).toBe(false);
-    click("Close every incident"); await send("Stopped at permissions."); expect(solved("copilot-mcp-integration")).toBe(true);
-  }, 15000);
-
-  it("platform: stops at the first wrong service, then runs through", async () => {
-    open("azure-data-platform"); const put = (service: string, job: RegExp) => { click(service); click(job); };
-    put("Data Factory", /^Bring/); put("ADLS Gen2", /^Keep/); put("Purview", /^Clean/); put("Synapse serverless SQL", /^Answer/); put("Databricks", /^Know/);
-    click("Run the data"); expect(await screen.findByText(/needs Spark/, undefined, { timeout: 4000 })).toBeInTheDocument();
-    click(/^Clean/); click(/^Know/); put("Databricks", /^Clean/); put("Purview", /^Know/); click("Run the data");
-    expect(await screen.findByText(DEMOS["azure-data-platform"].lesson, undefined, { timeout: 5000 })).toBeInTheDocument();
-  }, 15000);
 });
 
 describe("demos on the case study pages", () => {
