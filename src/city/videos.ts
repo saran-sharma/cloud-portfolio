@@ -1,4 +1,4 @@
-import { prefersReducedMotion } from "@/city/hooks/use-reduced-motion";
+import { prefersReducedMotion } from "@/hooks/use-reduced-motion";
 
 export interface VideoAsset {
   webm?: string;

@@ -1,7 +1,7 @@
 export type VisualId = "cost" | "incident" | "storage" | "pim" | "data" | "mcp" | "medallion" | "onboarding";
 
 export type Project = {
-  /** Internal key. Saved game progress refers to it, so it must not change. Never show it publicly. */
+  /** Internal key. The game levels refer to it. Never show it publicly. */
   id: string;
   /** Public URL segment: /work/<slug>. Keep it free of internal project names. */
   slug: string;

@@ -1,4 +1,4 @@
-/* The professional pages. RouteEffects puts .site on <html> for every route except the game, which swaps the
+/* The professional pages. RouteEffects puts .site on <html>, which swaps the
    shared colour tokens in index.css, so diagrams, the guide dialog and toasts follow without extra rules. */
 
 html.site {

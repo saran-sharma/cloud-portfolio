@@ -1,5 +1,4 @@
-import type { DistrictId } from "@/city/types";
-
+export type LevelId = "intake" | "platform" | "devops" | "incidents" | "cost" | "month-end";
 export type ToolId = "gate" | "merge" | "spark" | "watermark" | "monitor" | "cicd";
 export type ProblemId = "null" | "dup" | "late" | "surge" | "hidden" | "cost" | "boss";
 export type UnitKind = ProblemId | "clean";
@@ -36,7 +35,7 @@ export const PROBLEMS: Record<ProblemId, Problem> = {
 
 export type Wave = [kind: UnitKind, count: number, gap: number][];
 export type Level = {
-  id: DistrictId; topic: string; story: string; lesson: string; path: Point[]; tools: ToolId[]; credits: number;
+  id: LevelId; title: string; story: string; lesson: string; path: Point[]; tools: ToolId[]; credits: number;
   /** How much harder each problem is to fix than on the first level. */
   toughness: number; waves: Wave[];
   /** The case study behind the level. */
@@ -48,50 +47,50 @@ export const PADS = 10;
 
 export const LEVELS: Level[] = [
   {
-    id: "data-docks", topic: "Getting data in", story: "Rows arrive from source systems with gaps and duplicates in them.",
+    id: "intake", title: "Getting data in", story: "Rows arrive from source systems with gaps and duplicates in them.",
     lesson: "Check data where it enters. A gap caught at the door never reaches a report.",
     path: [[-1, 2], [4, 2], [4, 6.5], [9, 6.5], [9, 2], [13, 2], [13, 5.5], [16, 5.5]], tools: ["gate", "merge"], credits: 200, toughness: 0.9,
     waves: [[["clean", 3, 1], ["null", 5, 1.3]], [["null", 9, 0.95], ["clean", 3, 0.8]], [["dup", 6, 1.3], ["clean", 3, 0.8]], [["null", 8, 0.7], ["dup", 6, 0.9]], [["dup", 10, 0.7], ["null", 14, 0.45]]],
     project: "fmcp-dashboard", real: "On my metrics platform, 964,111 rows were validated after data quality fixes.",
   },
   {
-    id: "cloud-heights", topic: "Azure platform", story: "Storage and compute have to survive sudden volume.",
+    id: "platform", title: "Azure platform", story: "Storage and compute have to survive sudden volume.",
     lesson: "One big job needs different capacity from many small ones. Size for the load you have.",
     path: [[-1, 7], [3, 7], [3, 2], [7, 2], [7, 7], [11, 7], [11, 2], [16, 2]], tools: ["gate", "merge", "spark"], credits: 240, toughness: 1.15,
     waves: [[["clean", 3, 0.8], ["null", 9, 0.9]], [["surge", 2, 4], ["dup", 5, 1]], [["null", 12, 0.5], ["surge", 2, 3]], [["dup", 10, 0.7], ["surge", 3, 2.6]], [["surge", 5, 2.2], ["null", 16, 0.4]]],
     project: "storage-modernization", real: "I assessed storage across Azure subscriptions to plan the move from Gen1 to ADLS Gen2.",
   },
   {
-    id: "automation-works", topic: "DevOps and automation", story: "Releases never stop, and late data turns up in a rush.",
+    id: "devops", title: "DevOps and automation", story: "Releases never stop, and late data turns up in a rush.",
     lesson: "Automation does not fix a problem by itself. It makes everything around it faster.",
     path: [[-1, 4.5], [2.5, 4.5], [2.5, 1.5], [6.5, 1.5], [6.5, 7.5], [10.5, 7.5], [10.5, 1.5], [14, 1.5], [14, 5], [16, 5]], tools: ["gate", "merge", "spark", "watermark", "cicd"], credits: 260, toughness: 1.3,
     waves: [[["clean", 3, 0.8], ["late", 6, 1.1]], [["late", 12, 0.6], ["null", 8, 0.7]], [["dup", 10, 0.7], ["late", 8, 0.6]], [["surge", 3, 2.6], ["late", 14, 0.45]], [["dup", 12, 0.5], ["late", 16, 0.35], ["surge", 3, 2]]],
     project: "access-review", real: "My PowerShell runbooks on Azure Automation produce access review reports and audit evidence.",
   },
   {
-    id: "neon-ai-labs", topic: "AI and incident intelligence", story: "Some errors raise no alarm at all.",
+    id: "incidents", title: "AI and incident intelligence", story: "Some errors raise no alarm at all.",
     lesson: "You cannot fix what you cannot see. Watch first, then act on the evidence.",
     path: [[-1, 1.5], [5, 1.5], [5, 4.5], [1.8, 4.5], [1.8, 7.5], [9, 7.5], [9, 2.5], [13, 2.5], [13, 7], [16, 7]], tools: ["gate", "merge", "spark", "watermark", "monitor"], credits: 280, toughness: 1.15,
     waves: [[["null", 8, 0.8], ["hidden", 2, 1.5]], [["hidden", 6, 1.1], ["dup", 6, 0.8]], [["late", 12, 0.5], ["hidden", 7, 0.8]], [["surge", 3, 2.4], ["hidden", 9, 0.7]], [["hidden", 14, 0.5], ["dup", 10, 0.6], ["surge", 3, 2]]],
     project: "incident-intelligence", real: "My incident design pairs KQL with AI agents, and an engineer validates every conclusion.",
   },
   {
-    id: "operations-hq", topic: "Monitoring and cost", story: "Runaway queries burn the budget you need for repairs.",
+    id: "cost", title: "Monitoring and cost", story: "Runaway queries burn the budget you need for repairs.",
     lesson: "Cost is a signal too. A query nobody watches is a leak.",
     path: [[-1, 7.5], [13.5, 7.5], [13.5, 4.5], [2.5, 4.5], [2.5, 1.5], [16, 1.5]], tools: ["gate", "merge", "spark", "watermark", "monitor", "cicd"], credits: 260, toughness: 1.3,
     waves: [[["cost", 3, 1.8], ["null", 8, 0.7]], [["cost", 5, 1.3], ["dup", 8, 0.7]], [["hidden", 8, 0.8], ["cost", 6, 1]], [["surge", 4, 2], ["cost", 8, 0.8], ["late", 10, 0.4]], [["cost", 12, 0.6], ["hidden", 12, 0.5], ["surge", 4, 1.8]]],
     project: "operational-health", real: "I automated Azure cost and operational health reporting down to subscription and resource level.",
   },
   {
-    id: "headquarters", topic: "The whole job", story: "Month-end. Everything arrives together.",
+    id: "month-end", title: "Month-end", story: "The whole job at once. Everything arrives together.",
     lesson: "No single tool runs a platform. The job is knowing which one the moment needs.",
     path: [[-1, 4.5], [1.8, 4.5], [1.8, 1.5], [8, 1.5], [8, 4.5], [4.8, 4.5], [4.8, 7.5], [11.2, 7.5], [11.2, 1.5], [14.2, 1.5], [14.2, 5], [16, 5]], tools: ["gate", "merge", "spark", "watermark", "monitor", "cicd"], credits: 300, toughness: 1.35,
     waves: [[["null", 10, 0.6], ["dup", 8, 0.7]], [["late", 14, 0.4], ["hidden", 6, 0.9]], [["surge", 4, 2], ["cost", 6, 0.9]], [["hidden", 10, 0.6], ["dup", 14, 0.5], ["late", 12, 0.4]], [["surge", 6, 1.6], ["cost", 8, 0.7], ["null", 16, 0.3]], [["boss", 1, 1], ["late", 16, 0.5], ["dup", 14, 0.5], ["hidden", 8, 0.7]]],
     project: "fmcp-dashboard", real: "All 3,499 date and metric pairs on my platform were reconciled against the accepted dashboard.",
   },
 ];
-export const getLevel = (id: DistrictId) => LEVELS.find((level) => level.id === id)!;
-export const isLevelId = (id: string | null): id is DistrictId => LEVELS.some((level) => level.id === id);
+export const getLevel = (id: LevelId) => LEVELS.find((level) => level.id === id)!;
+export const isLevelId = (id: string | null): id is LevelId => LEVELS.some((level) => level.id === id);
 
 export const pathLength = (path: Point[]) => path.slice(1).reduce((sum, [x, y], i) => sum + Math.hypot(x - path[i][0], y - path[i][1]), 0);
 /** A place on the path, `distance` cells from its start. */

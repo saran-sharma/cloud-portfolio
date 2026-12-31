@@ -1,6 +1,6 @@
 import { Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { useReducedMotion } from "@/city/hooks/use-reduced-motion";
+import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { portfolio } from "@/data/portfolio";
 import { drawPipeline, newYear, type PipelineSize } from "./pipeline-scene";
 

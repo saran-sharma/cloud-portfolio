@@ -4,8 +4,6 @@ import emailjs from "@emailjs/browser";
 import { track } from "@vercel/analytics";
 import App from "@/App";
 import { Contact } from "@/components/sections/Contact";
-import { OpenCaseStudy } from "@/components/CaseStudyDialog";
-import { DialogTrigger } from "@/components/ui/dialog";
 import { SaranAI } from "@/components/SaranAI";
 import { portfolio } from "@/data/portfolio";
 import { characterAlt } from "@/city/character";
@@ -162,31 +160,6 @@ describe("Public case studies", () => {
     render(<App />);
     expect(screen.getByRole("heading", { name: "404" })).toBeInTheDocument();
   });
-
-  it("offers every case study as an accessible dialog for the game", async () => {
-    render(<>{portfolio.projects.map((project) => (
-      <OpenCaseStudy key={project.id} project={project}>
-        <DialogTrigger asChild><button>View case study: {project.title}</button></DialogTrigger>
-      </OpenCaseStudy>
-    ))}</>);
-    for (const project of portfolio.projects) {
-      fireEvent.click(screen.getByRole("button", { name: `View case study: ${project.title}` }));
-      const dialog = await screen.findByRole("dialog");
-      expect(dialog).toHaveAccessibleName(project.title);
-      const detail = within(dialog);
-      expect(detail.getByText(project.what)).toBeInTheDocument();
-      expect(detail.getByRole("heading", { name: "What I worked on" })).toBeInTheDocument();
-      expect(detail.getByText(project.role)).toBeInTheDocument();
-      expect(Boolean(detail.queryByRole("heading", { name: "Why it exists" }))).toBe(Boolean(project.why));
-      expect(Boolean(detail.queryByRole("heading", { name: "Outcomes" }))).toBe(Boolean(project.outcomes?.length));
-      expect(Boolean(detail.queryByRole("heading", { name: "Tools" }))).toBe(project.tools.length > 0);
-      expect(Boolean(detail.queryByRole("figure"))).toBe(Boolean(project.visual));
-      expect(dialog.textContent).not.toMatch(/unverified|verified delivery|Evidence & next/i);
-      fireEvent.click(detail.getByRole("button", { name: "Close" }));
-      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-      await waitFor(() => expect(screen.getByRole("button", { name: `View case study: ${project.title}` })).toHaveFocus());
-    }
-  }, 30000);
 
   it("gives each visual project its own diagram structure", () => {
     const visuals = portfolio.projects.filter((project) => project.visual).map((project) => project.visual);

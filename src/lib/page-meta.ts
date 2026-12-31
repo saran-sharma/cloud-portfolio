@@ -13,8 +13,8 @@ const home: PageMeta = {
 
 const universe: PageMeta = {
   path: "/universe",
-  title: "Saran Universe | The game version of Saran S.'s portfolio",
-  description: "An optional, playable version of the portfolio: a small city map with browser-only engineering missions.",
+  title: "Pipeline Defense | A game by Saran S.",
+  description: "A free browser game about running a data platform. Place the right tools beside the pipeline and stop bad data before it reaches the dashboard.",
 };
 
 const book: PageMeta = {
