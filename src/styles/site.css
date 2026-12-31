@@ -218,6 +218,7 @@ html.site {
 .pf-case-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 24px 40px; margin-block: 36px 48px; padding-top: 20px; border-top: 2px solid hsl(var(--foreground)); }
 .pf-case-facts dt { font-weight: 600; }
 .pf-case-facts dd { margin-top: 2px; line-height: 1.55; color: hsl(var(--muted-foreground)); }
+.pf-case-demo { min-height: 420px; padding-block: 34px 48px; border-top: 1px solid hsl(var(--border)); }
 .pf-case-section { display: grid; grid-template-columns: 3fr 9fr; gap: 40px; padding-block: 34px; border-top: 1px solid hsl(var(--border)); }
 .pf-page .pf-case-section h2 { font-size: 1.625rem; }
 .pf-case-section > div > p, .pf-case-section li { max-width: 44rem; }

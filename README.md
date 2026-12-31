@@ -3,20 +3,20 @@
 **Live:** [saran-cloud-portfolio.vercel.app](https://saran-cloud-portfolio.vercel.app/)
 
 My portfolio: a fast, conventional professional page with a case study for each project, plus an optional
-game about the same work.
+pair of games about the same work.
 
 | URL | What it is |
 | --- | --- |
 | `/` | The professional page: the metrics pipeline, case studies, experience, skills, about, credentials, contact |
 | `/work/<slug>` | One page per case study: problem, my role, architecture, challenges, outcomes |
-| `/universe` | **Pipeline Defense**, an optional game about running a data platform |
+| `/universe` | Two optional games, **Pipeline Defense** and **City Drive** |
 
 All nine case studies are also told as a pop-up book at `/book`, linked from the home page. A cloth-bound hardcover opens as you scroll, and each case study has its own scene of realistic buildings that rises out of the pages. Three.js draws it live from
 [src/book](src/book); the buildings are made with Blender by [tools/buildings](tools/buildings/README.md). It needs WebGL;
 without it, or if the buildings cannot be downloaded, the page shows the pictures in [src/assets/book](src/assets/book).
 
 Older links keep working: `/?mode=recruiter` opens the professional page, and links to the earlier game (`/?mission=<id>`,
-`/?tour=1`) open the current one.
+`/?tour=1`) open the games page.
 
 The build writes a real HTML file for each URL ([build/static-pages.ts](build/static-pages.ts), listed in
 [page-meta.ts](src/lib/page-meta.ts)), so deep links work on any static host, link previews show the right
@@ -24,7 +24,7 @@ title, and unknown URLs return a 404. Adding a project to `portfolio.ts` with a 
 
 ---
 
-## The game
+## The games
 
 **Pipeline Defense.** Rows travel along a pipeline towards a dashboard, and some of them are bad. Place the tools of a data
 platform beside it (quality gate, Delta MERGE, Spark pool, watermark, Azure Monitor, CI/CD), upgrade them between waves, and
@@ -35,6 +35,20 @@ case study behind it. `/universe?play=intake` opens a level directly; the names 
 - [board.ts](src/game/board.ts) draws the game in 3D. Without WebGL, [flat.ts](src/game/flat.ts) draws the same game from above.
 - The models are made with Blender by [tools/game](tools/game/README.md).
 - Stars are saved in the browser's `localStorage` (`pipeline-defense:stars:v1`). Sound is off until it is switched on.
+
+**City Drive.** Drive a truck through the city of the pop-up book. Stopping in the ring in front of a
+building opens the demo of that case study, and the drive waits meanwhile. The goal is to collect all 28 data packets against the clock. `/universe?play=drive` opens it.
+
+- [drive.ts](src/drive/drive.ts) moves the truck, [layout.ts](src/drive/layout.ts) is the plan of the city, [stops.ts](src/drive/stops.ts)
+  links the buildings to the case studies and [scene.ts](src/drive/scene.ts) draws it. It needs WebGL and downloads about 9 MB.
+- The truck is made with Blender by [tools/truck](tools/truck/README.md).
+- The fastest run is saved in `localStorage` (`city-drive:best:v1`).
+
+**The demos.** Eight of the nine case studies have a short playable demo, at the top of the case study page and in City
+Drive. The visitor meets the problem, makes a decision and sees what it does. All eight
+are real-time games. The rules of each sit in a file without any drawing code, such as [stream.ts](src/demos/stream.ts) or
+[floor.ts](src/demos/floor.ts), so the tests can play whole games. Their text is in [demos.ts](src/demos/demos.ts),
+and all data in them is made up. GymFlow AI has none yet; a screen recording of the app would suit it better.
 
 The idea of teaching a platform through play owes a debt to [Server Survival](https://github.com/pshenok/server-survival); no
 code or art is shared.
@@ -67,7 +81,7 @@ with the real figure for each stage underneath. The rows are drawn by code and a
 the tool blocks beside the skills. Both can be paused, and both hold still with reduced motion. Styles are in [site.css](src/styles/site.css), scoped to `html.site`.
 The About photo is `public/saran.webp` (4:5). To change it, replace the file, or point `profilePhoto` in `portfolio.ts` to another one.
 
-**The game** uses the same colours and font. Its styles are in [game.css](src/game/game.css).
+**The games** use the same colours and font. Their styles are in [game.css](src/game/game.css) and [drive.css](src/drive/drive.css).
 
 **Kept but not used on any page.** The scroll-driven sky, film card, technology ribbon and network backdrop (`ScrollSky`,
 `ScrollFilm`, `TechMarquee`, `NetworkBackdrop`), what they need in [src/city](src/city), and the art of the earlier game: the
@@ -90,12 +104,12 @@ npm run build
 
 Stack: React, TypeScript, Vite, Tailwind CSS, deployed as a static site on Vercel.
 
-The test suite plays every level of the game and covers the pages, the contact form and saved stars. The full lint command has two known pre-existing errors in
+The test suite plays every level of Pipeline Defense and covers the driving, the pages, the contact form and saved stars. The full lint command has two known pre-existing errors in
 unused shadcn files ([command.tsx](src/components/ui/command.tsx),
 [textarea.tsx](src/components/ui/textarea.tsx)) that I left alone. What is verified versus what
 still needs configuration is tracked in [docs/remediation-status.md](docs/remediation-status.md).
 
-Accessibility basics: everything works with a keyboard, including the game, and tap targets are at least 44px.
+Accessibility basics: everything works with a keyboard, including the games, and tap targets are at least 44px.
 
 ### SaranAI
 
@@ -159,6 +173,8 @@ unverified.
 - `resume_download` with `source`: `recruiter_hero`, `about`, `contact`, `assistant`, `book_header`, `book_hero` or `book_footer`.
 - `recruiter_mode_open` with `source`: `direct_link` (landing on `?mode=recruiter`).
 - `level_complete` with the level's fixed ID and the stars earned.
+- `demo_complete` with the slug of the case study.
+- `drive_complete` when a full run of City Drive ends. It carries no details.
 
 Event ingestion in the Vercel dashboard is not yet confirmed.
 
@@ -168,7 +184,9 @@ Event ingestion in the Vercel dashboard is not yet confirmed.
 
 | Where | What |
 | --- | --- |
-| [src/game](src/game) | The game: rules, levels, drawing, screens |
+| [src/game](src/game) | The games page and Pipeline Defense: rules, levels, drawing, screens |
+| [src/demos](src/demos) | The playable demos of the case studies |
+| [src/drive](src/drive) | City Drive: driving, city plan, drawing, screen |
 | [src/pages/Index.tsx](src/pages/Index.tsx) | The professional page |
 | [src/data/portfolio.ts](src/data/portfolio.ts) | All portfolio content |
 | [docs](docs) | Asset requirements, design reference, remediation status, content to-dos, screenshots |

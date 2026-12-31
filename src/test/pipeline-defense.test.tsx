@@ -144,23 +144,24 @@ describe("the game screen", () => {
     expect(window.location.search).toBe("?play=intake");
   });
 
-  it("lists every level with its stars, and nothing of the earlier game", async () => {
+  it("offers both games and every level with its stars, and nothing of the earlier city", async () => {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ intake: 3 }));
     window.history.replaceState(null, "", "/universe"); render(<App />);
-    expect(await screen.findByRole("heading", { level: 1, name: "Pipeline Defense" })).toBeInTheDocument();
-    const list = screen.getByRole("list", { name: "Levels" });
+    expect(await screen.findByRole("heading", { level: 1, name: "Two small games about my work" })).toBeInTheDocument();
+    const list = screen.getByRole("list", { name: "Pipeline Defense levels" });
+    expect(screen.getByRole("link", { name: "Play: City Drive" })).toHaveAttribute("href", "/universe?play=drive");
     for (const { title } of LEVELS) expect(within(list).getByRole("link", { name: title })).toBeInTheDocument();
     expect(within(list).getByRole("img", { name: "3 of 3 stars" })).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/\bdistricts?\b|\bmissions?\b|Saran Universe|\bXP\b|Recruiter Mode/);
     fireEvent.click(screen.getByRole("link", { name: "Continue: Azure platform" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Azure platform" })).toBeInTheDocument();
     fireEvent.click(screen.getAllByRole("link", { name: "All levels" })[0]);
-    expect(await screen.findByRole("heading", { level: 1, name: "Pipeline Defense" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Two small games about my work" })).toBeInTheDocument();
   });
 
   it.each(["/?mission=pipeline", "/?tour=1", "/universe?mission=platform-day", "/universe?play=nowhere"])("opens the levels from the old link %s", async (url) => {
     window.history.replaceState(null, "", url); render(<App />);
-    expect(await screen.findByRole("heading", { level: 1, name: "Pipeline Defense" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Two small games about my work" })).toBeInTheDocument();
     expect(window.location.pathname).toBe("/universe");
   });
 
