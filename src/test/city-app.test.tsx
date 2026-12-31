@@ -153,7 +153,7 @@ describe("Recruiter Mode", () => {
     fireEvent.click(await screen.findByRole("button", { name: /Recruiter Mode/ }));
     expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("Data Platform Engineer");
     expect(screen.getByRole("link", { name: "Download resume" })).toHaveAttribute("href", "/resume.pdf");
-    expect(screen.getByRole("heading", { name: /Work I can/ })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Case studies" })).toBeInTheDocument();
     expect(screen.getByRole("form", { name: "Contact Saran" })).toBeInTheDocument();
     expect(screen.getByText("Microsoft Certified: Azure Administrator Associate (AZ-104)")).toBeInTheDocument();
     expect(window.location.pathname).toBe("/");

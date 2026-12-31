@@ -143,7 +143,9 @@ describe("pointer tilt and the hero", () => {
   it("keeps the game character and decorative motion layers out of the professional hero", () => {
     const { container } = renderHero();
     expect(screen.queryByRole("img", { name: characterAlt })).not.toBeInTheDocument();
-    expect(container.querySelector("canvas, video, .photo-ambient, .is-interactive")).toBeNull();
+    expect(container.querySelectorAll("canvas")).toHaveLength(1);
+    expect(container.querySelector(".pf-pipeline canvas")).toHaveAttribute("aria-hidden", "true");
+    expect(container.querySelector("video, .photo-ambient, .is-interactive")).toBeNull();
   });
 
   it("tilts with a mouse, ignores touch and settles back on leave", () => {

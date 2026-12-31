@@ -9,9 +9,11 @@ import { ToastStack } from "@/city/components/AchievementSystem";
 import { RecruiterTour } from "@/city/components/RecruiterTour";
 import { CityProvider, useCity } from "@/city/state/CityProvider";
 import "@/city/city.css";
+import "@/city/defense/defense.css";
 import "@/city/missions/harbor-dispatch.css";
 
 const SaranAI = lazy(() => import("@/components/SaranAI").then((module) => ({ default: module.SaranAI })));
+const PipelineDefense = lazy(() => import("@/city/defense/PipelineDefense"));
 
 const GameShell = () => {
   const { scene, back, initialScroll } = useCity();
@@ -41,7 +43,7 @@ const GameShell = () => {
     return () => window.removeEventListener("keydown", onKey);
   }, [scene, back]);
 
-  const key = scene.name === "district" || scene.name === "mission" ? `${scene.name}-${scene.id}` : scene.name;
+  const key = scene.name === "district" || scene.name === "mission" || scene.name === "defense" ? `${scene.name}-${scene.id}` : scene.name;
 
   return (
     <div className={`saran-city is-${scene.name}`}>
@@ -51,6 +53,7 @@ const GameShell = () => {
         {scene.name === "intro" && <SaranOSIntro />}
         {scene.name === "profile" && <PlayerProfile />}
         {scene.name === "map" && <CityWorldMap />}
+        {scene.name === "defense" && <Suspense fallback={<p className="sc-loading" role="status">Loading the level</p>}><PipelineDefense id={scene.id} /></Suspense>}
         {scene.name === "tour" && <RecruiterTour />}
         {scene.name === "district" && <DistrictScene id={scene.id} intro={scene.intro !== false} />}
         {scene.name === "mission" && <MissionExperience id={scene.id} />}

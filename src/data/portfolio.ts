@@ -8,10 +8,8 @@ export type Project = {
   title: string;
   category: string;
   workType: string;
-  /** "lead" projects get a tab with a full preview on the home page; the rest get a card. */
+  /** "lead" projects get a large preview on the home page; the rest get a row. */
   tier: "lead" | "other";
-  /** A short name for the tab on the home page. Lead projects only. */
-  tab?: string;
   summary: string;
   myPart: string;
   highlight?: string;
@@ -33,7 +31,6 @@ export const projects: Project[] = [
     category: "Data platform / Analytics",
     workType: "Data engineering and reporting",
     tier: "lead",
-    tab: "Metrics platform",
     summary: "PySpark and Delta Lake pipelines on Azure Synapse that feed a governed, seven-domain metrics layer behind a Power BI dashboard, reconciled to the accepted numbers.",
     myPart: "Medallion pipelines, incremental ingestion, data quality gates, reconciliation and the metrics layer.",
     highlight: "3,499 date and metric pairs reconciled to the accepted dashboard.",
@@ -62,7 +59,6 @@ export const projects: Project[] = [
     category: "Data platform / Engineering",
     workType: "Data engineering",
     tier: "lead",
-    tab: "Dataset onboarding",
     summary: "A config-driven framework that onboards datasets from an internal big-data store into ADLS Gen2 Delta tables, and the large backfills and restatements run through it.",
     myPart: "Dataset onboarding, large backfills, schema drift handling and production repairs.",
     highlight: "Backfills of tens of billions of rows promoted to production.",
@@ -155,7 +151,6 @@ export const projects: Project[] = [
     category: "Cloud security / Automation",
     workType: "Automation and runbooks",
     tier: "lead",
-    tab: "Access reviews",
     summary: "PowerShell runbooks on Azure Automation, authenticated with Managed Identity, that discover PIM eligible assignments and automate access review reporting and ISO 27001 audit evidence.",
     myPart: "PowerShell automation, Managed Identity authentication, CSV reporting and SOPs.",
     highlight: "Access reviews and ISO 27001 audit evidence automated.",
@@ -228,7 +223,7 @@ export const projects: Project[] = [
   },
 ];
 
-type Proof = { value: string; label: string; to: string };
+type Proof = { value: string; label: string; stage: "bronze" | "silver" | "gold"; to: string };
 
 const profilePhoto: string | undefined = "/saran.webp";
 
@@ -247,11 +242,11 @@ export const portfolio = {
     github: "https://github.com/saran-sharma",
     resumeUrl: "/resume.pdf",
   },
-  /** Hero proof row. Every value is repeated, with its context, in the case study it links to. */
+  /** The figures in the hero, by pipeline stage. Every value is repeated, with its context, in the case study at `to`. */
   proof: [
-    { value: "3,499", label: "date and metric pairs reconciled to the accepted dashboard", to: "/work/metrics-platform" },
-    { value: "81,131", label: "missing pipeline-run observations recovered by backfill", to: "/work/metrics-platform" },
-    { value: "5", label: "certifications from Microsoft, Databricks and Anthropic", to: "/#certifications" },
+    { value: "3,499", label: "date and metric pairs reconciled to the accepted dashboard", stage: "gold", to: "/work/metrics-platform" },
+    { value: "964,111", label: "rows validated after data quality fixes", stage: "silver", to: "/work/metrics-platform" },
+    { value: "81,131", label: "missing pipeline-run observations recovered", stage: "bronze", to: "/work/metrics-platform" },
   ] as Proof[],
   about: {
     paragraphs: [

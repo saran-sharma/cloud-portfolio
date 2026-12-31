@@ -7,9 +7,9 @@ game version of the same work.
 
 | URL | What it is |
 | --- | --- |
-| `/` | The professional page: experience, work, skills, credentials, about, contact |
+| `/` | The professional page: the metrics pipeline, case studies, experience, skills, about, credentials, contact |
 | `/work/<slug>` | One page per case study: problem, my role, architecture, challenges, outcomes |
-| `/universe` | **Saran Universe**, the optional game: a map, districts and missions |
+| `/universe` | **Saran Universe**, the optional game: Pipeline Defense, plus a city of districts and missions |
 
 All nine case studies are also told as a pop-up book at `/book`, linked from the home page. A cloth-bound hardcover opens as you scroll, and each case study has its own scene of realistic buildings that rises out of the pages. Three.js draws it live from
 [src/book](src/book); the buildings are made with Blender by [tools/buildings](tools/buildings/README.md). It needs WebGL;
@@ -26,6 +26,20 @@ title, and unknown URLs return a 404. Adding a project to `portfolio.ts` with a 
 ---
 
 ## A quick tour of the game
+
+**Pipeline Defense** is the main game. Rows travel along a pipeline towards a dashboard, and some of them are bad. Place the
+tools of a data platform beside it (quality gate, Delta MERGE, Spark pool, watermark, Azure Monitor, CI/CD), upgrade them
+between waves, and keep people's trust in the data. Each of the six districts is one part of the job and one level, and ends
+with the lesson and the case study behind it. `/universe?play=data-docks` opens a level directly. The rules are in
+[engine.ts](src/city/defense/engine.ts) and [levels.ts](src/city/defense/levels.ts), apart from the drawing, so the tests can
+play whole levels. The models are made with Blender by [tools/defense](tools/defense/README.md). The idea of teaching a
+platform through play owes a debt to [Server Survival](https://github.com/pshenok/server-survival); no code or art is shared.
+Without WebGL the same game runs on a flat board.
+
+The map can also be a city you drive through in 3D, with the realistic buildings of the book, traffic, things to knock over and 28
+data packets to find. Drive with the keyboard or, on a phone, the on-screen stick, and stop in a lit bay to enter that
+district. The code is in [src/city/world](src/city/world); the truck is made with Blender by [tools/truck](tools/truck/README.md).
+It is a choice on the map page. The flat map is the default, and the list of districts below works for everyone.
 
 1. **The opening.** A short cinematic, then a menu: *Start your journey*, *Enter Saran
    Universe*, *Recruiter Mode*, *Download resume*. Skip it any time. Replay it if you liked it.
@@ -74,8 +88,11 @@ phone.
 
 ## The look
 
-**Professional pages:** warm off-white, near-black text and one blue accent. Newsreader for main headings, DM Sans
-for everything else, almost no motion. Styles are in [site.css](src/styles/site.css), scoped to `html.site`.
+**Professional pages:** deep navy, light text and one gold accent, which fills the contact band.
+Everything is set in Supreme, a free font loaded from [Fontshare](https://www.fontshare.com/fonts/supreme), with DM Sans as the fallback.
+The hero is a moving picture of the metrics platform ([Pipeline.tsx](src/components/Pipeline.tsx)): rows pass through Bronze, Silver and Gold,
+with the real figure for each stage underneath. The rows are drawn by code and are not live data. The other moving part is
+the tool blocks beside the skills. Both can be paused, and both hold still with reduced motion. Styles are in [site.css](src/styles/site.css), scoped to `html.site`.
 The About photo is `public/saran.webp` (4:5). To change it, replace the file, or point `profilePhoto` in `portfolio.ts` to another one.
 
 **Saran Universe:** deep navy sky, sunset magenta and orange, electric cyan, Oswald headlines. Styles are in

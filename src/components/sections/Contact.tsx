@@ -94,10 +94,10 @@ export const Contact = () => {
   };
 
   return (
-    <section id="contact" className="pf-section pf-shell">
-      <div className="pf-contact">
+    <section id="contact" className="pf-contact-band">
+      <div className="pf-contact pf-shell">
           <div>
-            <SectionHeading label="Contact" title="Let's talk" />
+            <SectionHeading title="Working on a data platform?" />
             <p className="pf-lede">I'm open to relevant professional opportunities and engineering collaborations. If you're working on data platforms, cloud automation or AI-enabled operations, I'd like to hear about it.</p>
             <a className="pf-email" href={`mailto:${p.email}`}>{p.email}</a>
             <div className="pf-contact-links">

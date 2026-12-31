@@ -19,7 +19,7 @@ import "@/styles/book.css";
 
 const BookStage = lazy(() => import("@/book/BookStage"));
 
-/** The italic of the serif the site already uses, for the pages of the book. */
+/** The italic of the serif the book uses, for its printed pages. */
 const FONT_CSS = "https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap";
 
 const hasWebGL = () => {

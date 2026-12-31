@@ -4,7 +4,7 @@ import { SITE_URL, findPage, normalizePath } from "@/lib/page-meta";
 
 const setAttribute = (selector: string, name: string, value: string) => document.querySelector(selector)?.setAttribute(name, value);
 
-/** Per-route side effects: light or game theme, page title and description, and scroll position. */
+/** Per-route side effects: portfolio or game theme, page title and description, and scroll position. */
 export const RouteEffects = () => {
   const { pathname, hash, key } = useLocation();
   const navigation = useNavigationType();
