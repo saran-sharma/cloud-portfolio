@@ -45,7 +45,9 @@ building opens the demo of that case study, and the drive waits meanwhile. The g
 - The fastest run is saved in `localStorage` (`city-drive:best:v1`).
 
 **The demos.** Eight of the nine case studies have a short playable demo, at the top of the case study page and in City
-Drive. The visitor meets the problem, makes a decision and sees what it does. Their text is in [demos.ts](src/demos/demos.ts),
+Drive. The visitor meets the problem, makes a decision and sees what it does. The three lead
+ones are real-time games, with their rules in [stream.ts](src/demos/stream.ts), [loader.ts](src/demos/loader.ts) and
+[desk.ts](src/demos/desk.ts). Their text is in [demos.ts](src/demos/demos.ts),
 and all data in them is made up. GymFlow AI has none yet; a screen recording of the app would suit it better.
 
 The idea of teaching a platform through play owes a debt to [Server Survival](https://github.com/pshenok/server-survival); no

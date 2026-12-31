@@ -2,18 +2,18 @@
 export type DemoInfo = { title: string; task: string; lesson: string };
 export const DEMOS: Record<string, DemoInfo> = {
   "metrics-platform": {
-    title: "Find where the number goes wrong",
-    task: "The new dashboard should show the same daily totals as the accepted one, and two days don't match. Select the first cell in a row where the number goes wrong, then fix it there.",
-    lesson: "A wrong total on a dashboard usually starts further back. Fixing the layer where it starts repairs everything after it. On the real platform, 3,499 date and metric pairs were compared this way until all of them matched.",
+    title: "Keep the dashboard true",
+    task: "Rows are on their way to your dashboard, and some are copies, empty or lost on the way. After a minute, your total has to match the accepted one.",
+    lesson: "Catching bad rows by hand stops working as soon as the data grows. Rules in the pipeline keep the total right, and running them again repairs the past too. On the real platform, 3,499 date and metric pairs were compared this way until all of them matched.",
   },
   "dataset-onboarding": {
-    title: "Load a source that has changed",
-    task: "The source had 45 columns and now sends 51. Set how the load should behave, run CHECK, and DEPLOY once it passes.",
-    lesson: "CHECK shows what a load would do before it touches production. New columns, reruns and dates are the places where a large load goes wrong quietly, so each one is a setting that can be tested first.",
+    title: "Load a source that keeps changing",
+    task: "The source starts with 45 columns and ends with 51. Get 13 of the 16 batches into the table without damage.",
+    lesson: "New columns, reruns and missing dates are where a large load goes wrong quietly. The real framework decides them in its configuration and checks them before each deployment, so nobody has to be this quick.",
   },
   "pim-access-review": {
-    title: "Review five access requests",
-    task: "Decide on each request. Give people the access the work needs and no more. Every decision goes into the audit log.",
+    title: "Work the access desk",
+    task: "Ten people want access to the platform. Give them what the rules allow, and keep the audit log clean.",
     lesson: "The right answer depends on the role, how far it reaches, how long it lasts and the reason given. Recording all of that automatically is what turns an access review into audit evidence.",
   },
   "operational-health-cost": {

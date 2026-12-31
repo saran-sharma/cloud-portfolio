@@ -30,3 +30,6 @@ Object.defineProperty(window, "matchMedia", {
     dispatchEvent: () => {},
   }),
 });
+
+// jsdom has no layout, so there is nothing to observe.
+window.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} };

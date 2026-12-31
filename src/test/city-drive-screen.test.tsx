@@ -43,8 +43,8 @@ describe("City Drive", () => {
     await screen.findByRole("button", { name: "Back to start" });
     act(() => latest().events.near("port"));
     fireEvent.keyDown(window, { code: "KeyE" });
-    const dialog = await screen.findByRole("dialog", { name: "Load a source that has changed" });
-    expect(await within(dialog).findByRole("button", { name: "CHECK" })).toBeInTheDocument();
+    const dialog = await screen.findByRole("dialog", { name: "Load a source that keeps changing" });
+    expect(await within(dialog).findByRole("button", { name: "Play" })).toBeInTheDocument();
     fireEvent.click(within(dialog).getByRole("link", { name: "Read the full case study" }));
     await waitFor(() => expect(window.location.pathname).toBe("/work/dataset-onboarding"));
     unmount(); openGame();
