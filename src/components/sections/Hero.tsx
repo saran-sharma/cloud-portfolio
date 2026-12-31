@@ -22,11 +22,18 @@ export const Hero = () => {
         </div>
         <ToolBlocks />
       </div>
-      <ul className="pf-proof pf-shell" aria-label="Proof">
-        {portfolio.proof.map((item) => (
-          <li key={item.label}><Link to={item.to}><strong>{item.value}</strong> <span>{item.label}</span></Link></li>
-        ))}
-      </ul>
+      <div className="pf-proof pf-shell">
+        <h2>The numbers, and where they come from</h2>
+        <ul>
+          {portfolio.proof.map((item) => (
+            <li key={item.value}>
+              <p><strong>{item.value}</strong> <span>{item.label}</span></p>
+              <p className="pf-muted">{item.check}</p>
+              <Link className="pf-link" to={item.to} aria-label={`${item.source}: where ${item.value} comes from`}>{item.source}</Link>
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 };

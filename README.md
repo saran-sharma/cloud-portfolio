@@ -7,7 +7,7 @@ game version of the same work.
 
 | URL | What it is |
 | --- | --- |
-| `/` | The professional page: experience, work, skills, credentials, about, contact |
+| `/` | The professional page: sourced numbers, case studies, experience, about, skills, credentials, contact |
 | `/work/<slug>` | One page per case study: problem, my role, architecture, challenges, outcomes |
 | `/universe` | **Saran Universe**, the optional game: a map, districts and missions |
 
@@ -74,8 +74,10 @@ phone.
 
 ## The look
 
-**Professional pages:** warm off-white, near-black text and one blue accent. Newsreader for main headings, DM Sans
-for everything else, almost no motion. Styles are in [site.css](src/styles/site.css), scoped to `html.site`.
+**Professional pages:** cool grey-blue, near-black text and one cobalt accent, which fills the contact band.
+Everything is set in Supreme, a free font loaded from [Fontshare](https://www.fontshare.com/fonts/supreme), with DM Sans as the fallback.
+The figures under the hero sit next to where they come from, and each skill group links to related work.
+The tool blocks in the hero are the only moving part. Styles are in [site.css](src/styles/site.css), scoped to `html.site`.
 The About photo is `public/saran.webp` (4:5). To change it, replace the file, or point `profilePhoto` in `portfolio.ts` to another one.
 
 **Saran Universe:** deep navy sky, sunset magenta and orange, electric cyan, Oswald headlines. Styles are in

@@ -17,10 +17,10 @@ const Index = () => {
   return (
     <SiteLayout>
       <Hero />
-      <BookTeaser />
-      <About />
-      <Experience />
       <Projects />
+      <BookTeaser />
+      <Experience />
+      <About />
       <Skills />
       <Certifications />
       <Contact />

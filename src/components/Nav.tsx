@@ -4,9 +4,9 @@ import { Menu, X } from "lucide-react";
 import { portfolio } from "@/data/portfolio";
 
 const links = [
-  { id: "about", label: "About" },
-  { id: "experience", label: "Experience" },
   { id: "projects", label: "Work" },
+  { id: "experience", label: "Experience" },
+  { id: "about", label: "About" },
   { id: "skills", label: "Skills" },
   { id: "certifications", label: "Credentials" },
 ];
@@ -46,7 +46,7 @@ export const Nav = () => {
   return (
     <header className="pf-header">
       <nav className="pf-nav pf-shell" aria-label="Primary">
-        <Link className="pf-wordmark" to="/#top" aria-label={`${portfolio.profile.name} home`} onClick={() => setOpen(false)}>{portfolio.profile.name}</Link>
+        <Link className="pf-wordmark" to="/#top" aria-label={`${portfolio.profile.name} home`} onClick={() => setOpen(false)}>{portfolio.profile.name} <span>{portfolio.profile.role}</span></Link>
         <ul ref={menuRef} id="navigation-links" className={`pf-nav-links ${open ? "is-open" : ""}`}>
           {links.map((link) => (
             <li key={link.id}>
