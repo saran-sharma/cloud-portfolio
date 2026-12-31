@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
+import { Suspense, lazy, useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
 import { ArrowLeft, ArrowRight, RotateCcw } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { newYear } from "@/components/pipeline-scene";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { portfolio } from "@/data/portfolio";
+import { DEMOS } from "@/demos/demos";
 import { trackDriveComplete } from "@/lib/analytics";
 import { clock, loadBest, saveBest } from "./best";
 import { forwardSpeed, type Controls } from "./drive";
@@ -10,6 +12,8 @@ import "./drive.css";
 import { BOUNDS, GATES, PACKETS, ROADS } from "./layout";
 import type { World } from "./scene";
 import { STOPS, type StopId } from "./stops";
+
+const Demo = lazy(() => import("@/demos/Demo"));
 
 const KEYS: Record<string, "up" | "down" | "left" | "right" | "brake" | "boost"> = {
   KeyW: "up", ArrowUp: "up", KeyS: "down", ArrowDown: "down", KeyA: "left", ArrowLeft: "left", KeyD: "right", ArrowRight: "right",
@@ -42,7 +46,12 @@ const Drive = ({ onFail, onAgain }: { onFail: () => void; onAgain: () => void })
   const [ready, setReady] = useState(false); const [near, setNear] = useState<StopId | null>(null); const [found, setFound] = useState(0); const [moved, setMoved] = useState(false); const [finished, setFinished] = useState(run.done);
   const [start] = useState(run.at); const [best] = useState(loadBest); const nearby = useRef(near); nearby.current = near;
   const fail = useRef(onFail); fail.current = onFail;
-  const open = useCallback((id: StopId) => navigate(`/work/${projectOf(STOPS.find((stop) => stop.id === id)!.projectId).slug}`), [navigate]);
+  const [playing, setPlaying] = useState<string | null>(null);
+  /** Opens the demo at a stop, or the case study when it has no demo. */
+  const open = useCallback((id: StopId) => {
+    const { slug } = projectOf(STOPS.find((stop) => stop.id === id)!.projectId); held.current.clear();
+    if (DEMOS[slug]) setPlaying(slug); else navigate(`/work/${slug}`);
+  }, [navigate]);
 
   useEffect(() => {
     const element = canvas.current; if (!element) return;
@@ -58,10 +67,11 @@ const Drive = ({ onFail, onAgain }: { onFail: () => void; onAgain: () => void })
       const controls: Controls = {
         throttle: on("up") - on("down") || -stick.current.y, steer: on("left") - on("right") || -stick.current.x, brake: on("brake") > 0, boost: on("boost") > 0,
       };
-      if (document.querySelector('[role="dialog"]')) { controls.throttle = 0; controls.steer = 0; controls.brake = true; }
+      const paused = Boolean(document.querySelector('[role="dialog"]'));
+      if (paused) { controls.throttle = 0; controls.steer = 0; controls.brake = true; }
       current.frame(dt, controls);
       moving ||= controls.throttle !== 0;
-      if (moving && !mine.done) mine.seconds += Math.min(dt, 0.1);
+      if (moving && !paused && !mine.done) mine.seconds += Math.min(dt, 0.1);
       if (count++ % 4 === 0) {
         if (radar.current) drawRadar(radar.current, current);
         if (time.current) time.current.textContent = clock(mine.seconds);
@@ -124,7 +134,7 @@ const Drive = ({ onFail, onAgain }: { onFail: () => void; onAgain: () => void })
   return (
     <div className={`cd-game ${ready ? "is-ready" : ""}`}>
       <div className="cd-view">
-        <canvas ref={canvas} tabIndex={0} role="application" aria-label="3D city. Drive with W, A, S and D or the arrow keys. Press E at a building to open its case study. The same case studies are on the home page." onPointerDown={lookDown} onPointerMove={lookMove} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }} />
+        <canvas ref={canvas} tabIndex={0} role="application" aria-label="3D city. Drive with W, A, S and D or the arrow keys. Press E at a building to play its demo. The same case studies are on the home page." onPointerDown={lookDown} onPointerMove={lookMove} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }} />
         {ready && <div className="cd-stick" aria-hidden="true" onPointerDown={steer} onPointerMove={steer} onPointerUp={letGo} onPointerCancel={letGo}><span ref={knob} /></div>}
       </div>
       {!ready && <p className="cd-loading" role="status">Loading the city, about 9 MB</p>}
@@ -135,11 +145,11 @@ const Drive = ({ onFail, onAgain }: { onFail: () => void; onAgain: () => void })
             <p><span><b ref={time}>0:00</b>{best !== null && ` best ${clock(best)}`}</span><span><b>{found}</b>/{PACKETS.length} packets</span><span><b ref={speed}>0</b> km/h</span></p>
           </div>
           <button type="button" className="cd-reset pf-button is-quiet is-small" onClick={() => { world.current?.reset(); canvas.current?.focus({ preventScroll: true }); }}><RotateCcw size={16} aria-hidden="true" /> Back to start</button>
-          <p className="sr-only" role="status">{project ? `At ${project.title}. Press E to open the case study.` : ""}</p>
+          <p className="sr-only" role="status">{project ? `At ${project.title}. Press E to open it.` : ""}</p>
           {project && near ? (
             <div className="cd-card cd-stop" style={{ ["--accent" as string]: stop.accent }}>
-              <strong>{project.title}</strong>
-              <button type="button" className="pf-button" onClick={() => open(near)}>Read the case study <kbd>E</kbd><ArrowRight size={18} aria-hidden="true" /></button>
+              <strong>{DEMOS[project.slug]?.title ?? project.title}</strong>
+              <button type="button" className="pf-button" onClick={() => open(near)}>{DEMOS[project.slug] ? "Play the demo" : "Read the case study"} <kbd>E</kbd><ArrowRight size={18} aria-hidden="true" /></button>
             </div>
           ) : finished ? (
             <div className="cd-card" role="status">
@@ -151,11 +161,22 @@ const Drive = ({ onFail, onAgain }: { onFail: () => void; onAgain: () => void })
               <strong>Collect all {PACKETS.length} gold packets as fast as you can</strong>
               <span className="is-keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows to drive, <kbd>Space</kbd> to drift, <kbd>Shift</kbd> to boost</span>
               <span className="is-touch">Use the stick to drive. Drag the picture to look around.</span>
-              <span>Stop in a glowing ring to open the case study behind that building.</span>
+              <span>Stop in a glowing ring to play a short demo of my work.</span>
             </div>
           )}
         </>
       )}
+      <Dialog open={playing !== null} onOpenChange={(next) => { if (!next) setPlaying(null); }}>
+        {playing && (
+          <DialogContent className="dm-dialog" onCloseAutoFocus={(event) => { event.preventDefault(); canvas.current?.focus({ preventScroll: true }); }}>
+            <DialogDescription className="sr-only">A playable demo of one case study. The drive is paused.</DialogDescription>
+            <Suspense fallback={<><DialogTitle>{DEMOS[playing].title}</DialogTitle><p role="status">Loading the demo</p></>}>
+              <Demo slug={playing} heading={<DialogTitle asChild><h2>{DEMOS[playing].title}</h2></DialogTitle>} />
+            </Suspense>
+            <Link className="pf-link" to={`/work/${playing}`}>Read the full case study <ArrowRight size={18} aria-hidden="true" /></Link>
+          </DialogContent>
+        )}
+      </Dialog>
     </div>
   );
 };

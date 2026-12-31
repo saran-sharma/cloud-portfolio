@@ -23,7 +23,7 @@ export const LevelPicker = () => {
         <section aria-labelledby="game-drive">
           <img src={driveImage} width={1200} height={600} alt="A yellow truck on a city road at dusk, driving into a glowing ring" />
           <h2 id="game-drive">City Drive</h2>
-          <p>Drive a truck through a city where each building is one of my case studies. Collect every data packet against the clock.</p>
+          <p>Drive a truck through a city where the buildings hold short demos of my work. Collect every data packet against the clock.</p>
           <Link className="pf-button" to="/universe?play=drive"><Play size={18} aria-hidden="true" /> Play: City Drive</Link>
         </section>
       </div>

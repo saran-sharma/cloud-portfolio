@@ -26,4 +26,5 @@ export const trackResumeDownload = (source: ResumeSource) => send("resume_downlo
 export const trackRecruiterModeOpen = (source: "direct_link") => send("recruiter_mode_open", { source });
 
 export const trackDriveComplete = () => send("drive_complete", {});
+export const trackDemoComplete = (demo: string) => send("demo_complete", { demo });
 export const trackLevelComplete = (level: string, stars: number) => send("level_complete", { level, stars });

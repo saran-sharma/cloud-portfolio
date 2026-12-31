@@ -1,9 +1,13 @@
+import { Suspense, lazy } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import { ProjectVisual } from "@/components/ProjectVisual";
 import { SiteLayout } from "@/components/SiteLayout";
 import { portfolio } from "@/data/portfolio";
+import { DEMOS } from "@/demos/demos";
 import NotFound from "@/pages/NotFound";
+
+const Demo = lazy(() => import("@/demos/Demo"));
 
 const List = ({ items }: { items: string[] }) => <ul className="pf-list">{items.map((item) => <li key={item}>{item}</li>)}</ul>;
 
@@ -36,6 +40,7 @@ const CaseStudy = () => {
             {project.highlight && <div><dt>Result</dt><dd>{project.highlight}</dd></div>}
           </dl>
         </header>
+        {DEMOS[project.slug] && <section className="pf-case-demo" aria-label="Demo"><Suspense fallback={<p role="status">Loading the demo</p>}><Demo key={project.slug} slug={project.slug} /></Suspense></section>}
         {sections.filter((section) => section.body).map((section) => (
           <section className="pf-case-section" key={section.title}><h2>{section.title}</h2><div>{section.body}</div></section>
         ))}

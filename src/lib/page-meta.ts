@@ -14,7 +14,7 @@ const home: PageMeta = {
 const universe: PageMeta = {
   path: "/universe",
   title: "Games | Pipeline Defense and City Drive by Saran S.",
-  description: "Two free browser games by Saran S. Stop bad data before it reaches the dashboard, or drive through a 3D city where each building is a case study.",
+  description: "Two free browser games by Saran S. Stop bad data before it reaches the dashboard, or drive through a 3D city whose buildings hold short demos of real projects.",
 };
 
 const book: PageMeta = {

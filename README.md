@@ -36,13 +36,17 @@ case study behind it. `/universe?play=intake` opens a level directly; the names 
 - The models are made with Blender by [tools/game](tools/game/README.md).
 - Stars are saved in the browser's `localStorage` (`pipeline-defense:stars:v1`). Sound is off until it is switched on.
 
-**City Drive.** Drive a truck through the city of the pop-up book. Each of its nine buildings is a case study, opened by
-stopping in the ring in front of it. The goal is to collect all 28 data packets against the clock. `/universe?play=drive` opens it.
+**City Drive.** Drive a truck through the city of the pop-up book. Stopping in the ring in front of a
+building opens the demo of that case study, and the drive waits meanwhile. The goal is to collect all 28 data packets against the clock. `/universe?play=drive` opens it.
 
 - [drive.ts](src/drive/drive.ts) moves the truck, [layout.ts](src/drive/layout.ts) is the plan of the city, [stops.ts](src/drive/stops.ts)
   links the buildings to the case studies and [scene.ts](src/drive/scene.ts) draws it. It needs WebGL and downloads about 9 MB.
 - The truck is made with Blender by [tools/truck](tools/truck/README.md).
 - The fastest run is saved in `localStorage` (`city-drive:best:v1`).
+
+**The demos.** Eight of the nine case studies have a short playable demo, at the top of the case study page and in City
+Drive. The visitor meets the problem, makes a decision and sees what it does. Their text is in [demos.ts](src/demos/demos.ts),
+and all data in them is made up. GymFlow AI has none yet; a screen recording of the app would suit it better.
 
 The idea of teaching a platform through play owes a debt to [Server Survival](https://github.com/pshenok/server-survival); no
 code or art is shared.
@@ -167,6 +171,7 @@ unverified.
 - `resume_download` with `source`: `recruiter_hero`, `about`, `contact`, `assistant`, `book_header`, `book_hero` or `book_footer`.
 - `recruiter_mode_open` with `source`: `direct_link` (landing on `?mode=recruiter`).
 - `level_complete` with the level's fixed ID and the stars earned.
+- `demo_complete` with the slug of the case study.
 - `drive_complete` when a full run of City Drive ends. It carries no details.
 
 Event ingestion in the Vercel dashboard is not yet confirmed.
@@ -178,6 +183,7 @@ Event ingestion in the Vercel dashboard is not yet confirmed.
 | Where | What |
 | --- | --- |
 | [src/game](src/game) | The games page and Pipeline Defense: rules, levels, drawing, screens |
+| [src/demos](src/demos) | The playable demos of the case studies |
 | [src/drive](src/drive) | City Drive: driving, city plan, drawing, screen |
 | [src/pages/Index.tsx](src/pages/Index.tsx) | The professional page |
 | [src/data/portfolio.ts](src/data/portfolio.ts) | All portfolio content |

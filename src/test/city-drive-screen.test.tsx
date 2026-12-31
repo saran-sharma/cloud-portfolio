@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "@/App";
 import { portfolio } from "@/data/portfolio";
@@ -37,12 +37,15 @@ describe("City Drive", () => {
     expect(screen.getByRole("link", { name: "Play Pipeline Defense" })).toBeInTheDocument();
   });
 
-  it("opens the case study at a stop, keeps the run for the way back, and records a finished run", async () => {
+  it("plays the demo at a stop, links its case study, keeps the run for the way back, and records a finished run", async () => {
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(((kind: string) => (kind === "webgl2" ? {} : null)) as never);
     const { unmount } = openGame();
     await screen.findByRole("button", { name: "Back to start" });
     act(() => latest().events.near("port"));
     fireEvent.keyDown(window, { code: "KeyE" });
+    const dialog = await screen.findByRole("dialog", { name: "Load a source that has changed" });
+    expect(await within(dialog).findByRole("button", { name: "CHECK" })).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole("link", { name: "Read the full case study" }));
     await waitFor(() => expect(window.location.pathname).toBe("/work/dataset-onboarding"));
     unmount(); openGame();
     await screen.findByRole("button", { name: "Back to start" });
@@ -52,6 +55,15 @@ describe("City Drive", () => {
     fireEvent.click(screen.getByRole("button", { name: "Drive again" }));
     await waitFor(() => expect(latest().found).toEqual([]));
     expect(latest().start).toBeNull();
+  });
+});
+
+describe("a stop without a demo", () => {
+  it("opens the case study", async () => {
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(((kind: string) => (kind === "webgl2" ? {} : null)) as never);
+    openGame(); await screen.findByRole("button", { name: "Back to start" });
+    act(() => latest().events.near("gym")); fireEvent.click(screen.getByRole("button", { name: /Read the case study/ }));
+    await waitFor(() => expect(window.location.pathname).toBe("/work/gymflow-ai"));
   });
 });
 
