@@ -9,7 +9,7 @@ game version of the same work.
 | --- | --- |
 | `/` | The professional page: the metrics pipeline, case studies, experience, skills, about, credentials, contact |
 | `/work/<slug>` | One page per case study: problem, my role, architecture, challenges, outcomes |
-| `/universe` | **Saran Universe**, the optional game: a map, districts and missions |
+| `/universe` | **Saran Universe**, the optional game: a 3D city to drive through, districts and missions |
 
 All nine case studies are also told as a pop-up book at `/book`, linked from the home page. A cloth-bound hardcover opens as you scroll, and each case study has its own scene of realistic buildings that rises out of the pages. Three.js draws it live from
 [src/book](src/book); the buildings are made with Blender by [tools/buildings](tools/buildings/README.md). It needs WebGL;
@@ -26,6 +26,11 @@ title, and unknown URLs return a 404. Adding a project to `portfolio.ts` with a 
 ---
 
 ## A quick tour of the game
+
+The map is a city you drive through in 3D, with the realistic buildings of the book, traffic, things to knock over and 28
+data packets to find. Drive with the keyboard or, on a phone, the on-screen stick, and stop in a lit bay to enter that
+district. The code is in [src/city/world](src/city/world); the truck is made with Blender by [tools/truck](tools/truck/README.md).
+Visitors without WebGL, or who prefer reduced motion, get the flat map, and the list of districts below works for everyone.
 
 1. **The opening.** A short cinematic, then a menu: *Start your journey*, *Enter Saran
    Universe*, *Recruiter Mode*, *Download resume*. Skip it any time. Replay it if you liked it.

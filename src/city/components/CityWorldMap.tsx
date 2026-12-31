@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Check } from "lucide-react";
 import { DISTRICTS, MISSIONS, START_POINT, getDistrict } from "@/city/data/districts";
+import { CityDrive } from "@/city/components/CityDrive";
 import { MapArt } from "@/city/components/MapArt";
 import { PlayerFace } from "@/city/components/PlayerFace";
 import { useReducedMotion } from "@/city/hooks/use-reduced-motion";
@@ -10,6 +11,12 @@ import { useIsMobile } from "@/hooks/use-mobile";
 
 const missionsDone = (district: District, completed: string[]) => district.missionIds.filter((id) => completed.includes(id)).length;
 
+const canDrive = () => {
+  try { return Boolean(document.createElement("canvas").getContext("webgl2")); } catch { return false; }
+};
+/** The visitor's choice of map lasts until they leave the site. */
+let chosen: boolean | null = null;
+
 export const CityWorldMap = () => {
   const { go, progress, playerAt } = useCity();
   const reduced = useReducedMotion();
@@ -17,6 +24,10 @@ export const CityWorldMap = () => {
   const [hover, setHover] = useState<DistrictId | null>(null);
   const [zoom, setZoom] = useState<DistrictId | null>(null);
   const timer = useRef<number>();
+  const [able, setAble] = useState(canDrive);
+  const [wanted, setWanted] = useState(chosen);
+  const driving = able && (wanted ?? !reduced);
+  const choose = (value: boolean) => { chosen = value; setWanted(value); };
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
@@ -39,11 +50,14 @@ export const CityWorldMap = () => {
   const discovered = progress.discovered.length;
 
   return (
+    <>
+    {driving && <CityDrive onFlat={() => choose(false)} onFail={() => setAble(false)} />}
     <section className="sc-map-screen" aria-labelledby="sc-map-title">
       <header className="sc-map-head">
         <p className="sc-kicker">SARAN UNIVERSE</p>
         <h1 id="sc-map-title">Choose a district</h1>
         <p>Six districts, each built around real engineering work. Select one to explore it. {discovered} of {DISTRICTS.length} discovered.</p>
+        {able && !driving && <button type="button" className="sc-btn is-quiet" onClick={() => choose(true)}>Drive through the city in 3D</button>}
       </header>
 
       <div className="sc-harbor-feature">
@@ -58,7 +72,7 @@ export const CityWorldMap = () => {
         </div>
       </div>
 
-      <div className={`sc-map-frame ${zoom ? "is-zooming" : ""}`}>
+      {!driving && <div className={`sc-map-frame ${zoom ? "is-zooming" : ""}`}>
         <div
           className="sc-map-stage"
           style={{ transformOrigin: `${(target.x / 1000) * 100}% ${(target.y / 600) * 100}%` }}
@@ -112,7 +126,7 @@ export const CityWorldMap = () => {
           )}
         </div>
         <div className="sc-map-fade" aria-hidden="true" />
-      </div>
+      </div>}
 
       <ul className="sc-district-list" aria-label="Districts">
         {DISTRICTS.map((district) => {
@@ -135,5 +149,6 @@ export const CityWorldMap = () => {
 
       <p className="sc-footnote">Missions: {Object.values(MISSIONS).filter((mission) => mission.id !== "engineer").length} engineering simulations plus the HQ dossier. Exploration XP shows how much of this site you have explored. It is not a measure of skill.</p>
     </section>
+    </>
   );
 };
