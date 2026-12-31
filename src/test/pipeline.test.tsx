@@ -1,19 +1,19 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Pipeline } from "@/components/Pipeline";
-import { drawPipeline } from "@/components/pipeline-scene";
+import { drawPipeline, newYear } from "@/components/pipeline-scene";
 import { portfolio } from "@/data/portfolio";
 
 afterEach(() => vi.restoreAllMocks());
 
 /** Records where each square lands and in which colour. */
-const draw = (seconds: number) => {
+const draw = (seconds: number, year?: string) => {
   const squares: { x: number; y: number; color: string }[] = [];
   const context = {
     fillStyle: "", globalAlpha: 1, clearRect() {}, fillRect() {}, beginPath() {}, fill() {},
     roundRect(x: number, y: number, size: number) { squares.push({ x: x + size / 2, y: y + size / 2, color: this.fillStyle }); },
   };
-  drawPipeline(context as unknown as CanvasRenderingContext2D, { width: 1200, height: 300, gates: [100, 450, 800] }, seconds);
+  drawPipeline(context as unknown as CanvasRenderingContext2D, { width: 1200, height: 300, gates: [100, 450, 800] }, seconds, year);
   return squares;
 };
 
@@ -47,5 +47,16 @@ describe("pipeline hero", () => {
     expect(lanes(850, 1200)).toBe(7);
     expect(draw(12)).toEqual(squares);
     expect(draw(12.4)).not.toEqual(squares);
+  });
+
+  it("writes the new year in the Gold rows for one week, then goes back to normal by itself", () => {
+    expect(newYear(new Date(2026, 11, 30))).toBeUndefined();
+    expect(newYear(new Date(2026, 11, 31))).toBe("2027");
+    expect(newYear(new Date(2027, 0, 7))).toBe("2027");
+    expect(newYear(new Date(2027, 0, 8))).toBeUndefined();
+    const bright = (year?: string) => draw(12, year).filter(({ color }) => color === "#fff6dc").length;
+    expect(bright("2027")).toBeGreaterThan(20);
+    expect(bright()).toBe(0);
+    expect(draw(12, "2027").map(({ x, y }) => [x, y])).toEqual(draw(12).map(({ x, y }) => [x, y]));
   });
 });

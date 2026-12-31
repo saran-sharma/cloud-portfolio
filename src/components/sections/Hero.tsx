@@ -1,12 +1,14 @@
 import { ArrowRight, Download } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Pipeline } from "@/components/Pipeline";
+import { newYear } from "@/components/pipeline-scene";
 import { portfolio } from "@/data/portfolio";
 import { trackResumeDownload } from "@/lib/analytics";
 
 export const Hero = () => {
   const p = portfolio.profile;
   const job = portfolio.experience[0];
+  const year = newYear(new Date());
   return (
     <section id="top" className="pf-hero" aria-labelledby="hero-title">
       <div className="pf-hero-main pf-shell">
@@ -22,7 +24,7 @@ export const Hero = () => {
       </div>
       <Pipeline />
       <p className="pf-hero-note pf-shell">
-        <span className="pf-muted">The rows are an illustration. The figures are from my metrics platform work.</span>
+        <span className="pf-muted">{year && <strong>Happy New Year {year}! </strong>}The rows are an illustration. The figures are from my metrics platform work.</span>
         <Link className="pf-link" to="/#projects">See the work <ArrowRight size={16} aria-hidden="true" /></Link>
       </p>
     </section>

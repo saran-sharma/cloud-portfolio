@@ -2,7 +2,7 @@ import { Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "@/city/hooks/use-reduced-motion";
 import { portfolio } from "@/data/portfolio";
-import { drawPipeline, type PipelineSize } from "./pipeline-scene";
+import { drawPipeline, newYear, type PipelineSize } from "./pipeline-scene";
 
 const stages = [
   { id: "bronze", name: "Bronze", text: "Raw data, loaded incrementally" },
@@ -17,6 +17,7 @@ export const Pipeline = () => {
   const clock = useRef(20);
   const [paused, setPaused] = useState(false);
   const still = useReducedMotion();
+  const [year] = useState(() => newYear(new Date()));
 
   useEffect(() => {
     const surface = canvas.current;
@@ -35,12 +36,12 @@ export const Pipeline = () => {
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
       const starts = [...(root.current?.querySelectorAll("[data-stage]") ?? [])].map((stage) => stage.getBoundingClientRect().left - box.left);
       size = { width: box.width, height: box.height, gates: [starts[0], starts[1], starts[2]] };
-      drawPipeline(context, size, clock.current);
+      drawPipeline(context, size, clock.current, year);
     };
     const tick = (now: number) => {
       clock.current += Math.min(0.05, (now - last) / 1000);
       last = now;
-      drawPipeline(context, size, clock.current);
+      drawPipeline(context, size, clock.current, year);
       frame = requestAnimationFrame(tick);
     };
     const update = () => {
@@ -57,7 +58,7 @@ export const Pipeline = () => {
     measure();
     update();
     return () => { cancelAnimationFrame(frame); resize.disconnect(); onScreen.disconnect(); };
-  }, [paused, still]);
+  }, [paused, still, year]);
 
   return (
     <div className="pf-pipeline" ref={root}>

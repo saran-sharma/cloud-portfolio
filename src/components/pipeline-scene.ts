@@ -5,6 +5,27 @@ const SPEED = 34; // CSS pixels per second
 const COLORS = { raw: "#6f86b5", bronze: "#c98a56", silver: "#c6cfdd", failed: "#ec7f72", line: "#2b3f69" };
 const GOLD = ["#f2be4a", "#d9a438", "#f8d27c", "#b98a2e"];
 
+/** Five rows of three for each digit, written in the Gold rows around New Year. */
+const DIGITS = ["75557", "26227", "71747", "71717", "55711", "74717", "74757", "71111", "75757", "75717"];
+const BRIGHT = "#fff6dc";
+const DIM = "#8a6722";
+
+/** From 31 December to 7 January, the year to celebrate. Otherwise undefined. */
+export const newYear = (date: Date): string | undefined => {
+  const [month, day] = [date.getMonth(), date.getDate()];
+  if (month === 11 && day === 31) return String(date.getFullYear() + 1);
+  return month === 0 && day <= 7 ? String(date.getFullYear()) : undefined;
+};
+
+/** Whether a Gold cell belongs to the year, which repeats along the lanes. */
+const inYear = (year: string, id: number, lane: number) => {
+  const width = year.length * 4 + 4;
+  const column = ((id % width) + width) % width;
+  const digit = year[Math.floor(column / 4)];
+  if (!digit || column % 4 === 3 || lane < 1 || lane > 5) return false;
+  return Boolean(Number(DIGITS[Number(digit)][lane - 1]) & (4 >> (column % 4)));
+};
+
 /** A repeatable value from 0 to 1 for a row, so rows keep their place and shade between frames. */
 const noise = (seed: number) => {
   const value = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
@@ -17,7 +38,7 @@ const smooth = (value: number) => {
 
 export type PipelineSize = { width: number; height: number; /** Where the Bronze, Silver and Gold stages start. */ gates: [number, number, number] };
 
-export const drawPipeline = (context: CanvasRenderingContext2D, { width, height, gates }: PipelineSize, seconds: number) => {
+export const drawPipeline = (context: CanvasRenderingContext2D, { width, height, gates }: PipelineSize, seconds: number, year?: string) => {
   const [bronze, silver, gold] = gates;
   const pitch = Math.max(12, Math.min(26, height / 11));
   const middle = height * 0.42;
@@ -56,7 +77,10 @@ export const drawPipeline = (context: CanvasRenderingContext2D, { width, height,
       if (x < bronze) square(x, y, pitch * 0.26, COLORS.raw, 0.85);
       else if (x < silver) square(x, y, pitch * 0.34, COLORS.bronze);
       else if (x < gold) square(x, y, pitch * 0.42, COLORS.silver);
-      else square(x, y, pitch * (0.42 + 0.42 * smooth((x - gold) / (pitch * 1.5))), GOLD[Math.floor(noise(seed + 0.71) * GOLD.length)]);
+      else {
+        const plain = GOLD[Math.floor(noise(seed + 0.71) * GOLD.length)];
+        square(x, y, pitch * (0.42 + 0.42 * smooth((x - gold) / (pitch * 1.5))), year ? (inYear(year, id, lane) ? BRIGHT : DIM) : plain);
+      }
     }
   }
 
