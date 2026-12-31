@@ -20,6 +20,7 @@ export type Scene =
   | { name: "profile" }
   | { name: "map" }
   | { name: "tour" }
+  | { name: "defense"; id: DistrictId }
   | { name: "district"; id: DistrictId; intro?: boolean }
   | { name: "mission"; id: MissionId };
 

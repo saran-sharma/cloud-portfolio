@@ -12,6 +12,7 @@ import {
   totalXp,
   type Progress,
 } from "@/city/state/game-state";
+import { isLevelId } from "@/city/defense/levels";
 import type { BadgeId, DistrictId, MissionId, Scene } from "@/city/types";
 
 export type Toast = { key: string; badge: BadgeId };
@@ -36,6 +37,8 @@ type CityContextValue = {
   discoverDistrict: (id: DistrictId) => boolean;
   openProject: (id: string) => void;
   completeMission: (id: MissionId) => void;
+  /** Keeps the stars of a finished level, if they beat the earlier ones. */
+  defend: (id: DistrictId, stars: number) => void;
   markIntroSeen: () => void;
   reset: () => void;
   dismissToast: (key: string) => void;
@@ -67,6 +70,8 @@ export function CityProvider({ children }: { children: ReactNode }) {
     const params = new URLSearchParams(window.location.search);
     const mission = params.get("mission");
     if (isMissionId(mission)) return { name: "mission", id: mission };
+    const level = params.get("play");
+    if (isLevelId(level)) return { name: "defense", id: level };
     if (params.get("tour") === "1") return { name: "tour" };
     return resumed?.scene ?? { name: "intro" };
   });
@@ -98,6 +103,8 @@ export function CityProvider({ children }: { children: ReactNode }) {
     const url = new URL(window.location.href);
     if (scene.name === "mission") url.searchParams.set("mission", scene.id);
     else url.searchParams.delete("mission");
+    if (scene.name === "defense") url.searchParams.set("play", scene.id);
+    else url.searchParams.delete("play");
     if (scene.name === "tour") url.searchParams.set("tour", "1");
     else url.searchParams.delete("tour");
     const next = `${url.pathname}${url.search}${url.hash}`;
@@ -156,6 +163,7 @@ export function CityProvider({ children }: { children: ReactNode }) {
 
   const openProject = useCallback((id: string) => dispatch({ type: "project", id }), []);
   const completeMission = useCallback((id: MissionId) => dispatch({ type: "complete", id }), []);
+  const defend = useCallback((id: DistrictId, stars: number) => dispatch({ type: "defend", id, stars }), []);
   const markIntroSeen = useCallback(() => dispatch({ type: "intro-seen" }), []);
   const reset = useCallback(() => {
     dispatch({ type: "reset" });
@@ -185,11 +193,12 @@ export function CityProvider({ children }: { children: ReactNode }) {
       discoverDistrict,
       openProject,
       completeMission,
+      defend,
       markIntroSeen,
       reset,
       dismissToast,
     };
-  }, [scene, playerAt, progress, badges, toasts, go, back, goHome, goToMap, openPortfolio, resumed, discoverDistrict, openProject, completeMission, markIntroSeen, reset, dismissToast]);
+  }, [scene, playerAt, progress, badges, toasts, go, back, goHome, goToMap, openPortfolio, resumed, discoverDistrict, openProject, completeMission, defend, markIntroSeen, reset, dismissToast]);
 
   return <CityContext.Provider value={value}>{children}</CityContext.Provider>;
 }

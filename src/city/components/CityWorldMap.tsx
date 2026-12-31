@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Check } from "lucide-react";
 import { DISTRICTS, MISSIONS, START_POINT, getDistrict } from "@/city/data/districts";
 import { CityDrive } from "@/city/components/CityDrive";
+import { LevelPicker } from "@/city/defense/LevelPicker";
+import { getLevel } from "@/city/defense/levels";
 import { MapArt } from "@/city/components/MapArt";
 import { PlayerFace } from "@/city/components/PlayerFace";
 import { useReducedMotion } from "@/city/hooks/use-reduced-motion";
@@ -26,7 +28,7 @@ export const CityWorldMap = () => {
   const timer = useRef<number>();
   const [able, setAble] = useState(canDrive);
   const [wanted, setWanted] = useState(chosen);
-  const driving = able && (wanted ?? !reduced);
+  const driving = able && wanted === true;
   const choose = (value: boolean) => { chosen = value; setWanted(value); };
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -52,11 +54,12 @@ export const CityWorldMap = () => {
   return (
     <>
     {driving && <CityDrive onFlat={() => choose(false)} onFail={() => setAble(false)} />}
+    <LevelPicker />
     <section className="sc-map-screen" aria-labelledby="sc-map-title">
       <header className="sc-map-head">
         <p className="sc-kicker">SARAN UNIVERSE</p>
         <h1 id="sc-map-title">Choose a district</h1>
-        <p>Six districts, each built around real engineering work. Select one to explore it. {discovered} of {DISTRICTS.length} discovered.</p>
+        <p>The districts also hold the case studies and short simulations behind each part of the job. {discovered} of {DISTRICTS.length} discovered.</p>
         {able && !driving && <button type="button" className="sc-btn is-quiet" onClick={() => choose(true)}>Drive through the city in 3D</button>}
       </header>
 
@@ -120,7 +123,7 @@ export const CityWorldMap = () => {
               role="tooltip"
             >
               <b>{active.number} · {active.name}</b>
-              <span>{active.tagline}</span>
+              <span>{getLevel(active.id).topic}</span>
               <em>Mission: {active.missionHeadline}</em>
             </div>
           )}
@@ -137,7 +140,7 @@ export const CityWorldMap = () => {
                 <span className="sc-list-number">{district.number}</span>
                 <span className="sc-list-text">
                   <strong>{district.name}</strong>
-                  <span>{district.tagline}</span>
+                  <span>{getLevel(district.id).topic}</span>
                   <em>{district.missionHeadline} · {done}/{district.missionIds.length} complete</em>
                 </span>
                 <ArrowRight size={18} aria-hidden="true" />

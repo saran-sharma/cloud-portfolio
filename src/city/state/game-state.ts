@@ -13,6 +13,8 @@ export type Progress = {
   projects: string[];
   missions: MissionId[];
   announced: BadgeId[];
+  /** The most stars earned on each level of Pipeline Defense. */
+  defense: Partial<Record<DistrictId, number>>;
 };
 
 export type Badge = {
@@ -29,6 +31,7 @@ export const initialProgress: Progress = {
   projects: [],
   missions: [],
   announced: [],
+  defense: {},
 };
 
 const has = (progress: Progress, id: MissionId) => progress.missions.includes(id);
@@ -53,6 +56,7 @@ export type Action =
   | { type: "project"; id: string }
   | { type: "complete"; id: MissionId }
   | { type: "announce"; ids: BadgeId[] }
+  | { type: "defend"; id: DistrictId; stars: number }
   | { type: "reset" };
 
 const addUnique = <T,>(list: T[], value: T) => (list.includes(value) ? list : [...list, value]);
@@ -69,6 +73,8 @@ export function progressReducer(state: Progress, action: Action): Progress {
       return state.missions.includes(action.id) ? state : { ...state, missions: addUnique(state.missions, action.id) };
     case "announce":
       return { ...state, announced: action.ids.reduce((list, id) => addUnique(list, id), state.announced) };
+    case "defend":
+      return (state.defense[action.id] ?? 0) >= action.stars ? state : { ...state, defense: { ...state.defense, [action.id]: action.stars } };
     case "reset":
       return { ...initialProgress, introSeen: state.introSeen };
     default:
@@ -119,6 +125,7 @@ export function parseProgress(raw: string | null, knownProjects: string[]): Prog
       projects: asList(data.projects, knownProjects),
       missions: asList(data.missions, MISSION_IDS),
       announced: asList(data.announced, BADGE_IDS),
+      defense: Object.fromEntries(DISTRICT_IDS.filter((id) => [1, 2, 3].includes(data.defense?.[id])).map((id) => [id, data.defense[id]])),
     };
   } catch {
     return initialProgress;
