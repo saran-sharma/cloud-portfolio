@@ -1,0 +1,40 @@
+/* City Drive: the city fills the screen, with the small map and messages over it. */
+.cd { --panel: rgba(10, 15, 32, .86); display: grid; grid-template-rows: auto minmax(0, 1fr); height: max(480px, 100dvh); background: #0c1022; }
+.cd-top { display: flex; align-items: center; gap: 24px; padding: 6px clamp(12px, 2vw, 28px); background: #10172c; border-bottom: 1px solid hsl(var(--border)); }
+.cd-top h1 { font-weight: 700; font-size: 1.375rem; line-height: 1.2; letter-spacing: 0; }
+.cd-back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: hsl(var(--muted-foreground)); }
+.cd-back:hover { color: hsl(var(--primary)); }
+.cd-game { position: relative; overflow: hidden; }
+.cd-view, .cd-view > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cd-view > canvas { opacity: 0; cursor: grab; touch-action: none; transition: opacity 1s; }
+.cd-view > canvas:active { cursor: grabbing; }
+.cd-view > canvas:focus-visible { outline-offset: -3px; }
+.cd-game.is-ready canvas { opacity: 1; }
+.cd-loading { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.125rem; color: hsl(var(--muted-foreground)); }
+.cd-panel { position: absolute; left: clamp(12px, 2vw, 28px); top: 18px; width: clamp(160px, 17vw, 232px); padding: 10px 12px; background: var(--panel); border-radius: 8px; pointer-events: none; }
+.cd-panel canvas { display: block; width: 100%; height: auto; }
+.cd-panel p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; margin-top: 8px; font-size: .875rem; color: hsl(var(--muted-foreground)); font-variant-numeric: tabular-nums; }
+.cd-panel b { color: hsl(var(--foreground)); }
+.cd .cd-reset { position: absolute; right: clamp(12px, 2vw, 28px); top: 18px; min-height: 44px; background: var(--panel); }
+.cd kbd { display: inline-block; min-width: 1.7em; margin: 0 2px; padding: 1px 6px; font: inherit; font-size: .875em; text-align: center; border: 1px solid currentColor; border-radius: 4px; }
+.cd-card { position: absolute; left: 50%; bottom: 32px; display: flex; align-items: center; gap: 12px 24px; width: max-content; max-width: calc(100% - 24px); padding: 14px 14px 14px 20px; transform: translateX(-50%); background: var(--panel); border-radius: 8px; }
+.cd-card strong { font-weight: 700; font-size: 1.25rem; line-height: 1.25; }
+.cd-stop { border-left: 5px solid var(--accent); }
+.cd-help { display: grid; justify-items: center; gap: 6px; padding: 14px 20px; text-align: center; pointer-events: none; }
+.cd-help .is-touch { display: none; }
+.cd-stick { display: none; position: absolute; left: 22px; bottom: 26px; width: 128px; height: 128px; border: 2px solid rgba(255, 255, 255, .45); border-radius: 50%; background: rgba(7, 6, 20, .4); touch-action: none; }
+.cd-stick span { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; background: rgba(255, 255, 255, .82); }
+.cd-unable { max-width: 640px; margin: auto; padding: 32px 20px; overflow: auto; }
+.cd-unable h2 { font-weight: 700; font-size: 1.75rem; line-height: 1.2; }
+.cd-unable p { margin: 12px 0 20px; }
+.cd-unable ul { display: grid; gap: 4px; margin-top: 24px; }
+@media (pointer: coarse) {
+  .cd-stick { display: block; }
+  .cd-card { bottom: 172px; }
+  .cd-help .is-keys, .cd-stop kbd { display: none; }
+  .cd-help .is-touch { display: inline; }
+}
+@media (max-width: 600px) {
+  .cd-card { flex-direction: column; align-items: stretch; width: calc(100% - 24px); padding: 14px; text-align: center; }
+}
+@media (prefers-reduced-motion: reduce) { .cd-view > canvas { transition: none; } }

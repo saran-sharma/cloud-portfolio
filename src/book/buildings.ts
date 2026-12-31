@@ -1,6 +1,6 @@
 import {
   EquirectangularReflectionMapping, FrontSide, Group, Mesh, MeshLambertMaterial, MeshStandardMaterial, Plane, PlaneGeometry, PMREMGenerator,
-  Vector3, type WebGLRenderer,
+  Vector3, type Object3D, type WebGLRenderer,
 } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { HDRLoader } from "three/examples/jsm/loaders/HDRLoader.js";
@@ -59,14 +59,14 @@ export const createHoist = () => {
   };
 };
 
-export type Buildings = { scenes: Building[]; group: Group; dispose: () => void };
+export type Buildings = { scenes: Building[]; group: Group; kit: Kit; materials: Map<string, MeshStandardMaterial>; dispose: () => void };
 
-/** Loads the realistic scenes. `top` is the page height; anything below it is cut away, so parts rise through the paper. */
-export const loadBuildings = async (renderer: WebGLRenderer, top: number, build: ((kit: Kit) => Building)[]): Promise<Buildings> => {
+/** Loads the realistic scenes. `light` is the sky they reflect. `top` is the page height; anything below it is cut away, so parts rise through the paper. */
+export const loadBuildings = async (renderer: WebGLRenderer, top: number, build: ((kit: Kit) => Building)[], light = skyUrl): Promise<Buildings> => {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const [model, more, sky] = await Promise.all([
     loader.loadAsync(modelUrl), loader.loadAsync(moreUrl),
-    new HDRLoader().loadAsync(skyUrl),
+    new HDRLoader().loadAsync(light),
   ]);
   sky.mapping = EquirectangularReflectionMapping;
   const generator = new PMREMGenerator(renderer);
@@ -103,9 +103,12 @@ export const loadBuildings = async (renderer: WebGLRenderer, top: number, build:
     object.castShadow = true; object.receiveShadow = true;
     object.material = named.get((object.material as MeshStandardMaterial).name) ?? finish(object.material as MeshStandardMaterial);
   });
+  const known = new Map<string, Object3D>();
+  // Assembling a scene takes its parts out of the files, so parts are remembered for later copies.
   const find = (name: string) => {
-    const part = model.scene.getObjectByName(name) ?? more.scene.getObjectByName(name);
+    const part = known.get(name) ?? model.scene.getObjectByName(name) ?? more.scene.getObjectByName(name);
     if (!part) throw new Error(`The building models have no part called ${name}`);
+    known.set(name, part);
     return part;
   };
 
@@ -113,7 +116,7 @@ export const loadBuildings = async (renderer: WebGLRenderer, top: number, build:
     assemble: (parts) => {
       const group = new Group();
       const holders = Object.entries(parts).map(([name, timing]) => {
-        const holder = new Group(); holder.add(find(name)); group.add(holder);
+        const holder = new Group(); const part = find(name); part.userData.fixed = true; holder.add(part); group.add(holder);
         return { name, holder, timing };
       });
       return {
@@ -128,7 +131,7 @@ export const loadBuildings = async (renderer: WebGLRenderer, top: number, build:
       };
     },
     // The compressed parts carry their own scale and offset, so each copy sits inside a group that can be moved freely.
-    copy: (name) => { const holder = new Group(); holder.add(find(name).clone()); return holder; },
+    copy: (name) => { const holder = new Group(); const part = find(name).clone(); part.userData.fixed = false; part.visible = true; holder.add(part); return holder; },
     paint: (colour, roughness, metalness) => {
       const material = bare.clone();
       material.color.set(colour); material.roughness = roughness; material.metalness = metalness;
@@ -146,5 +149,5 @@ export const loadBuildings = async (renderer: WebGLRenderer, top: number, build:
     materials.forEach((material) => { material.map?.dispose(); material.normalMap?.dispose(); material.dispose(); });
     environment.dispose();
   };
-  return { scenes, group, dispose };
+  return { scenes, group, kit, materials: named, dispose };
 };

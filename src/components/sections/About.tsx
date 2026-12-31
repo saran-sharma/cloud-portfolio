@@ -16,7 +16,7 @@ export const About = () => {
           <SectionHeading title="From cloud platforms to the data on them" />
           <div className="pf-prose">
             {portfolio.about.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-            <p>For something less formal, there is also <Link to="/universe">Pipeline Defense, a game about my work</Link>.</p>
+            <p>For something less formal, there are also <Link to="/universe">two small games about my work</Link>.</p>
           </div>
         </div>
       </div>

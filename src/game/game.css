@@ -64,12 +64,17 @@
 .pd-chosen div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
 .pd-picker { padding-block: clamp(40px, 7vw, 80px); }
-.pd-picker h1 { font-size: clamp(2.5rem, 6vw, 4.25rem); line-height: 1; letter-spacing: -.035em; }
-.pd-picker .pf-lede { margin: 18px 0 24px; color: hsl(var(--muted-foreground)); }
-.pd-picker ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 40px; }
+.pd-picker h1 { max-width: 14em; font-size: clamp(2.25rem, 5vw, 3.5rem); line-height: 1.05; letter-spacing: -.035em; }
+.pd-games { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px clamp(20px, 3vw, 40px); margin: 40px 0 72px; }
+.pd-games section { display: grid; justify-items: start; align-content: start; grid-template-rows: auto auto 1fr auto; }
+.pd-games img { width: 100%; height: auto; border-radius: 8px; }
+.pd-games h2, .pd-picker > h2 { font-weight: 700; font-size: 1.75rem; line-height: 1.2; letter-spacing: 0; }
+.pd-games h2 { margin-top: 20px; }
+.pd-games p { max-width: 34em; margin: 8px 0 20px; color: hsl(var(--muted-foreground)); }
+.pd-picker ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
 .pd-picker li a { display: grid; justify-items: start; align-content: start; height: 100%; padding: 20px 22px; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 8px; }
 .pd-picker li a:hover { border-color: hsl(var(--primary)); }
-.pd-picker li h2 { font-weight: 700; font-size: 1.3125rem; line-height: 1.25; letter-spacing: 0; }
+.pd-picker li h3 { font-weight: 700; font-size: 1.3125rem; line-height: 1.25; letter-spacing: 0; }
 .pd-picker li p { margin: 6px 0 16px; color: hsl(var(--muted-foreground)); }
 .pd-picker .pd-stars { align-self: end; }
 
@@ -93,6 +98,6 @@
   .pd-dock[inert] { display: none; }
   .pd-sheet .pd-actions { position: sticky; bottom: -20px; margin-bottom: -20px; padding: 12px 0 20px; background: #0f152a; }
   .pd-message { top: 8px; padding: 6px 12px; font-size: .9375rem; }
-  .pd-picker ol { grid-template-columns: 1fr; }
+  .pd-picker ol, .pd-games { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { .pd-board > canvas, .pd-bar i { transition: none; } }
